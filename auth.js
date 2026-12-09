@@ -297,7 +297,7 @@
     tabIn.classList.toggle('on', !up); tabUp.classList.toggle('on', up);
     formIn.hidden = up; formUp.hidden = !up;
     say('');
-    (up ? nameUp : mailIn).focus();
+    try { (up ? nameUp : mailIn).focus({ preventScroll: true }); } catch (e) {}
   }
   function say(t, kind) { if (!msgEl) return; msgEl.textContent = t || ''; msgEl.className = 'sa-msg' + (kind ? ' ' + kind : ''); }
   function showGate(on) {
@@ -305,7 +305,7 @@
     gateEl.hidden = !on;
     if (on) { try { performance.mark('sa-form'); } catch (e) {} }
     document.documentElement.classList.toggle('sa-gated', !!on);
-    if (on) setTimeout(function () { try { mailIn.focus(); } catch (e) {} }, 60);
+    if (on) setTimeout(function () { try { mailIn.focus({ preventScroll: true }); } catch (e) {} }, 60);
   }
 
   async function doLogin() {
