@@ -414,6 +414,25 @@ html[data-theme="dark"] .pv-tools .i-moon{display:none}
     html = html.replace('<meta property="og:title" content="ملفات الكورس — عبدالرحمن حامد">', '<meta property="og:title" content="ذاكر معي — عبدالرحمن حامد">');
     html = html.replace('data-ar="ملفات الكورس" data-en="Course files">ملفات الكورس<', 'data-ar="ذاكر معي" data-en="Study with me">ذاكر معي<');
     html = html.replace("{ar:'ملفات الكورس — عبدالرحمن حامد',en:'Course files — Abdelrahman Hamed'}", "{ar:'ذاكر معي — عبدالرحمن حامد',en:'Study with me — Abdelrahman Hamed'}");
+    // 12. the name gate comes out: the page opens straight through.
+    //     The real email+code login will sit in front of the whole site, not inside this page,
+    //     so nothing here waits on it. Only the gate markup goes.
+    var g0 = html.indexOf('<div class="gate" id="gate"');
+    if (g0 > -1) {
+      var g1 = html.indexOf('<header class="bar">', g0);
+      if (g1 > g0) {
+        html = html.slice(0, g0) +
+          '<!-- name gate removed for the preview: the site login will front every page instead -->\n' +
+          html.slice(g1);
+      }
+    }
+    // no auto-gating on load, and no /check call that could put the gate back
+    html = html.replace('if(!gv||gv==="guest"||!vok)document.documentElement.className+=" gated";',
+      '/* preview: no name gate */');
+    html = html.replace('if(!n||!window.fetch)return;', 'return; /* preview: no name check */');
+    // no stored name to greet with any more: the greeting comes back with the real login
+    html = html.replace("try{visitorName=localStorage.getItem('visitor')||'';}catch(e){}",
+      "visitorName=''; /* preview: no stored visitor name */");
     return html;
   }
   fetch('/drive.html', { cache: 'no-store' })
