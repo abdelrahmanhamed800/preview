@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#F1E9E4">
+<meta name="robots" content="noindex">
+<title>إعداد حساب المالك — ذاكر معي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/preview/study.css">
+<style>
+.setup{max-width:430px;margin:0 auto;padding:30px 16px 60px}
+.setup h1{font-family:var(--font-display);font-size:26px;margin-bottom:8px}
+.setup p.lead{font-size:13.5px;color:var(--muted);margin-bottom:18px;line-height:1.7}
+.setup form{display:flex;flex-direction:column;gap:9px}
+.setup label{font-size:12.5px;font-weight:700;color:var(--muted)}
+.setup .sa-input{min-height:48px}
+.setup .sa-go{margin-top:6px;min-height:48px}
+.okbox{margin-top:16px;padding:16px;border-radius:16px;border:1px solid rgba(47,100,85,.4);background:rgba(47,100,85,.09);font-size:14px;line-height:1.8}
+</style>
+</head>
+<body>
+<div class="setup">
+  <h1>إعداد حساب المالك</h1>
+  <p class="lead">الصفحة دي بتشتغل مرة واحدة بس. اكتب المفتاح اللي جالك، وإيميلك، وكلمة السر اللي انت عايزها. مفيش حد هيقدر يقراها بعد كده، ولا حتى أنا.</p>
+  <form id="f">
+    <label for="key">مفتاح الإعداد</label>
+    <input class="sa-input" id="key" dir="ltr" placeholder="STUDY-XXXX-XXXX" required>
+    <label for="email">إيميلك</label>
+    <input class="sa-input" id="email" type="email" dir="ltr" placeholder="you@gmail.com" required>
+    <label for="name">اسمك</label>
+    <input class="sa-input" id="name" value="عبدالرحمن حامد" required>
+    <label for="p1">كلمة السر (٨ حروف على الأقل)</label>
+    <input class="sa-input" id="p1" type="password" required minlength="8">
+    <label for="p2">تأكيد كلمة السر</label>
+    <input class="sa-input" id="p2" type="password" required minlength="8">
+    <button class="sa-go" type="submit">إنشاء حساب المالك</button>
+  </form>
+  <p class="sa-msg" id="msg" role="status"></p>
+</div>
+<script src="/preview/study-config.js"></script>
+<script>
+(function(){
+  var API=(window.STUDY_API||'').replace(/\/+$/,'');
+  var $=function(id){return document.getElementById(id);};
+  $('f').addEventListener('submit',async function(e){
+    e.preventDefault();
+    var msg=$('msg');
+    if($('p1').value!==$('p2').value){ msg.className='sa-msg bad'; msg.textContent='كلمتين السر مش زي بعض.'; return; }
+    msg.className='sa-msg'; msg.textContent='ثانية واحدة…';
+    try{
+      var r=await fetch(API+'/api/owner/setup',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({key:$('key').value.trim(),email:$('email').value.trim(),name:$('name').value.trim(),password:$('p1').value})});
+      var d=await r.json();
+      if(!r.ok){
+        msg.className='sa-msg bad';
+        msg.textContent=({key:'المفتاح غلط.',email:'الإيميل مش إيميل المالك.',weak:'كلمة السر قصيرة.',already:'حساب المالك اتعمل قبل كده.'}[d.error])||'حصلت مشكلة.';
+        return;
+      }
+      try{ localStorage.setItem('study.token',d.token); }catch(err){}
+      msg.className='sa-msg'; msg.textContent='';
+      var box=document.createElement('div'); box.className='okbox';
+      box.innerHTML='تم ✅ حسابك بقى هو حساب المالك.<br><a href="/preview/admin.html">افتح لوحة المتابعة</a> · <a href="/preview/tasks.html">قايمتي</a>';
+      $('f').replaceWith(box);
+    }catch(err){ msg.className='sa-msg bad'; msg.textContent='النت مش واصل.'; }
+  });
+})();
+</script>
+</body>
+</html>
