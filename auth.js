@@ -115,7 +115,7 @@
   function ensureCss() {
     if (document.querySelector('link[data-sa-css]')) return;
     var l = document.createElement('link');
-    l.rel = 'stylesheet'; l.href = BASE + 'gate.css?v=10'; l.setAttribute('data-sa-css', '');
+    l.rel = 'stylesheet'; l.href = BASE + 'gate.css?v=11'; l.setAttribute('data-sa-css', '');
     (document.head || document.documentElement).appendChild(l);
   }
 
@@ -191,6 +191,7 @@
     (document.documentElement || document.body).appendChild(gateEl);
     avaEl = ava;
     paint();
+    swap(false);
     /* some pages rewrite their body after load; keep the gate on top of the document */
     setInterval(function () {
       if (gateEl && gateEl.parentNode && state.user) return;
