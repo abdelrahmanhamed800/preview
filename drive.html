@@ -308,15 +308,15 @@ footer{
   var CSS = document.getElementById('pv-css').textContent;
   function swap(html) {
     // 1. new skin
-    var a = html.indexOf('<style>'), b = html.indexOf('</style>');
+    var a = html.indexOf('<style>'), b = html.indexOf('<\/style>');
     html = html.slice(0, a + 7) + '\n' + CSS + '\n' + html.slice(b);
     // 2. home-page fonts
     html = html.replace(/<link href="https:\/\/fonts\.googleapis\.com\/css2\?family=Fraunces[^"]*" rel="stylesheet">/,
       '<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Almarai:wght@400;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Amiri:wght@400;700&display=swap" rel="stylesheet">');
     // 3. drop the dead stylesheet and scripts
     html = html.replace('<link rel="stylesheet" href="quran.css?v=7">', '');
-    html = html.replace('<script src="quran.js?v=7" defer></script>', '');
-    html = html.replace('<script src="pwa.js" defer></script>', '');
+    html = html.replace('<script src="quran.js?v=7" defer><\/script>', '');
+    html = html.replace('<script src="pwa.js" defer><\/script>', '');
     // 4. absolute asset paths
     html = html.replace('href="manifest.webmanifest"', 'href="/manifest.webmanifest"');
     html = html.replace('href="apple-touch-icon.png"', 'href="/apple-touch-icon.png"');
@@ -346,4 +346,4 @@ footer{
 })();
 </script>
 </body>
-    </html>
+</html>
