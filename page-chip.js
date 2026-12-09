@@ -88,7 +88,7 @@
       chip.innerHTML = '';
       chip.className = 'sa-acc' + (u.isOwner ? ' sa-acc-photo' : '');
       if (u.isOwner) {
-        var im = document.createElement('img'); im.src = BASE + 'portrait.jpg'; im.alt = ''; chip.appendChild(im);
+        var im = document.createElement('img'); im.src = BASE + 'portrait-s.jpg'; im.alt = ''; chip.appendChild(im);
       } else {
         chip.textContent = initials(u.name);
       }
