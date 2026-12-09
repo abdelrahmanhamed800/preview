@@ -1,35 +1,86 @@
 /* «ذاكر معي» — sign-in gate, session, daily list, activity. Talks to the Worker;
-   nothing here decides anything: every call is checked on the server. */
+   nothing here decides anything: every call is checked on the server.
+   Self-contained: it finds its own folder, loads gate.css from it, and works on
+   any page that includes this one script. */
 (function () {
   'use strict';
+  var SELF = (document.currentScript && document.currentScript.src) || '';
+  var BASE = SELF ? SELF.replace(/[^\/]*$/, '') : '/';
   var API = (window.STUDY_API || '').replace(/\/+$/, '');
   var state = { user: null, ready: false };
   var subs = [];
   var TOKEN_KEY = 'study.token';
+  var THEME_KEYS = ['ah-theme', 'theme'];
+  var LANG_KEYS = ['ah-lang', 'lang'];
 
-  var T = {
-    title: 'ادخل عشان تكمل',
-    sub: 'سجّل حسابك مرة واحدة، وبعدها ادخل بالإيميل وكلمة السر. قايمة مهامك تفضل معاك على أي جهاز.',
-    tabIn: 'دخول',
-    tabUp: 'حساب جديد',
-    in: 'دخول',
-    up: 'اعمل حساب',
-    name: 'اسمك الثنائي',
-    email: 'الإيميل',
-    pass: 'كلمة السر',
-    wait: 'ثانية واحدة…'
+  var TXT = {
+    ar: {
+      title: 'ادخل عشان تكمل',
+      sub: 'سجّل حسابك مرة واحدة، وبعدها ادخل بالإيميل وكلمة السر. قايمة مهامك تفضل معاك على أي جهاز.',
+      tabIn: 'دخول', tabUp: 'حساب جديد',
+      in: 'دخول', up: 'اعمل حساب',
+      name: 'اسمك الثنائي', email: 'الإيميل',
+      pass: 'كلمة السر', passNew: 'كلمة السر (٨ حروف على الأقل)',
+      wait: 'ثانية واحدة…',
+      theme: 'الوضع الليلي', lang: 'English'
+    },
+    en: {
+      title: 'Sign in to continue',
+      sub: 'Create your account once, then sign in with your email and password. Your task list follows you on any device.',
+      tabIn: 'Sign in', tabUp: 'New account',
+      in: 'Sign in', up: 'Create account',
+      name: 'Your full name', email: 'Email',
+      pass: 'Password', passNew: 'Password (8+ characters)',
+      wait: 'One second…',
+      theme: 'Dark mode', lang: 'العربية'
+    }
   };
   var ERR = {
-    email: 'اكتب إيميل صح.',
-    name: 'اكتب اسمك الأول والتاني.',
-    weak: 'كلمة السر ٨ حروف أو أرقام على الأقل.',
-    exists: 'الإيميل ده متسجل قبل كده. اعمل دخول.',
-    bad: 'الإيميل أو كلمة السر غلط.',
-    banned: 'الحساب ده متوقف.',
-    owner_email: 'الإيميل ده بتاع صاحب الموقع. اعمل دخول بكلمة السر بتاعتك.',
-    network: 'النت مش واصل. جرّب تاني.',
-    server: 'حصلت مشكلة. جرّب تاني.'
+    ar: {
+      email: 'اكتب إيميل صح.',
+      name: 'اكتب اسمك الأول والتاني.',
+      weak: 'كلمة السر ٨ حروف أو أرقام على الأقل.',
+      exists: 'الإيميل ده متسجل قبل كده. اعمل دخول.',
+      bad: 'الإيميل أو كلمة السر غلط.',
+      banned: 'الحساب ده متوقف.',
+      owner_email: 'الإيميل ده بتاع صاحب الموقع. اعمل دخول بكلمة السر بتاعتك.',
+      network: 'النت مش واصل. جرّب تاني.',
+      server: 'حصلت مشكلة. جرّب تاني.'
+    },
+    en: {
+      email: 'Enter a valid email.',
+      name: 'Enter your first and last name.',
+      weak: 'Password must be 8 characters or more.',
+      exists: 'That email is already registered. Sign in instead.',
+      bad: 'Wrong email or password.',
+      banned: 'This account is suspended.',
+      owner_email: 'That is the site owner email. Sign in with your password.',
+      network: 'No connection. Try again.',
+      server: 'Something went wrong. Try again.'
+    }
   };
+
+  /* ---------- storage helpers ---------- */
+  function lsGet(keys) {
+    for (var i = 0; i < keys.length; i++) {
+      try { var v = localStorage.getItem(keys[i]); if (v) return v; } catch (e) {}
+    }
+    return '';
+  }
+  function lsSet(keys, v) {
+    for (var i = 0; i < keys.length; i++) { try { localStorage.setItem(keys[i], v); } catch (e) {} }
+  }
+  function curLang() {
+    var l = lsGet(LANG_KEYS) || document.documentElement.getAttribute('lang') || 'ar';
+    return l === 'en' ? 'en' : 'ar';
+  }
+  function curTheme() {
+    var t = lsGet(THEME_KEYS) || document.documentElement.getAttribute('data-theme');
+    if (!t) { try { t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch (e) { t = 'light'; } }
+    return t === 'dark' ? 'dark' : 'light';
+  }
+  function T() { return TXT[curLang()]; }
+  function E(k) { return (ERR[curLang()] || ERR.ar)[k] || ERR.ar[k] || ERR.ar.server; }
 
   /* ---------- api ---------- */
   function token() { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; } }
@@ -55,55 +106,136 @@
 
   /* ---------- gate ---------- */
   var gateEl, msgEl, tabIn, tabUp, formIn, formUp, mailIn, passIn, nameUp, mailUp, passUp;
+  var titleEl, subEl, bIn, bUp, themeBtn, langBtn, avaEl;
 
   function el(tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }
+
+  function ensureCss() {
+    if (document.querySelector('link[data-sa-css]')) return;
+    var l = document.createElement('link');
+    l.rel = 'stylesheet'; l.href = BASE + 'gate.css'; l.setAttribute('data-sa-css', '');
+    (document.head || document.documentElement).appendChild(l);
+  }
 
   function buildGate() {
     if (gateEl) return;
     gateEl = el('div', 'sa-gate'); gateEl.id = 'sa-gate';
+
+    /* the page's own two switches, same place, same look */
+    var tools = el('div', 'sa-tools');
+    themeBtn = el('button', 'sa-tool'); themeBtn.type = 'button';
+    langBtn = el('button', 'sa-tool'); langBtn.type = 'button';
+    tools.appendChild(themeBtn); tools.appendChild(langBtn);
+    gateEl.appendChild(tools);
+
     var card = el('div', 'sa-card');
-    var img = el('img', 'sa-portrait'); img.src = '/preview/portrait.jpg'; img.alt = '';
-    card.appendChild(img);
-    card.appendChild(el('h1', 'sa-title', T.title));
-    card.appendChild(el('p', 'sa-sub', T.sub));
+    var ava = el('div', 'sa-ava');
+    var img = el('img', 'sa-portrait'); img.src = BASE + 'portrait.jpg'; img.alt = '';
+    ava.appendChild(img);
+    card.appendChild(ava);
+    titleEl = el('h1', 'sa-title', T().title);
+    subEl = el('p', 'sa-sub', T().sub);
+    card.appendChild(titleEl);
+    card.appendChild(subEl);
 
     var tabs = el('div', 'sa-tabs');
-    tabIn = el('button', 'sa-tab on', T.tabIn); tabIn.type = 'button';
-    tabUp = el('button', 'sa-tab', T.tabUp); tabUp.type = 'button';
+    tabIn = el('button', 'sa-tab', T().tabIn); tabIn.type = 'button';
+    tabUp = el('button', 'sa-tab', T().tabUp); tabUp.type = 'button';
     tabs.appendChild(tabIn); tabs.appendChild(tabUp);
     card.appendChild(tabs);
 
     formIn = el('form', 'sa-form-col');
-    mailIn = el('input', 'sa-input'); mailIn.type = 'email'; mailIn.placeholder = T.email; mailIn.autocomplete = 'email'; mailIn.dir = 'ltr'; mailIn.required = true;
-    passIn = el('input', 'sa-input'); passIn.type = 'password'; passIn.placeholder = T.pass; passIn.autocomplete = 'current-password'; passIn.required = true;
-    var bIn = el('button', 'sa-go', T.in); bIn.type = 'submit';
+    mailIn = el('input', 'sa-input'); mailIn.type = 'email'; mailIn.placeholder = T().email; mailIn.autocomplete = 'email';
+    passIn = el('input', 'sa-input'); passIn.type = 'password'; passIn.placeholder = T().pass; passIn.autocomplete = 'current-password';
+    bIn = el('button', 'sa-go', T().in); bIn.type = 'submit';
     formIn.appendChild(mailIn); formIn.appendChild(passIn); formIn.appendChild(bIn);
     formIn.addEventListener('submit', function (e) { e.preventDefault(); doLogin(); });
     card.appendChild(formIn);
 
-    formUp = el('form', 'sa-form-col'); formUp.hidden = true;
-    nameUp = el('input', 'sa-input'); nameUp.type = 'text'; nameUp.placeholder = T.name; nameUp.autocomplete = 'name'; nameUp.required = true;
-    mailUp = el('input', 'sa-input'); mailUp.type = 'email'; mailUp.placeholder = T.email; mailUp.autocomplete = 'email'; mailUp.dir = 'ltr'; mailUp.required = true;
-    passUp = el('input', 'sa-input'); passUp.type = 'password'; passUp.placeholder = T.pass + ' (٨ حروف على الأقل)'; passUp.autocomplete = 'new-password'; passUp.required = true;
-    var bUp = el('button', 'sa-go', T.up); bUp.type = 'submit';
+    formUp = el('form', 'sa-form-col');
+    nameUp = el('input', 'sa-input'); nameUp.type = 'text'; nameUp.placeholder = T().name; nameUp.autocomplete = 'name';
+    mailUp = el('input', 'sa-input'); mailUp.type = 'email'; mailUp.placeholder = T().email; mailUp.autocomplete = 'email';
+    passUp = el('input', 'sa-input'); passUp.type = 'password'; passUp.placeholder = T().passNew; passUp.autocomplete = 'new-password';
+    bUp = el('button', 'sa-go', T().up); bUp.type = 'submit';
     formUp.appendChild(nameUp); formUp.appendChild(mailUp); formUp.appendChild(passUp); formUp.appendChild(bUp);
     formUp.addEventListener('submit', function (e) { e.preventDefault(); doSignup(); });
     card.appendChild(formUp);
 
-    msgEl = el('p', 'sa-msg'); msgEl.setAttribute('role', 'status');
+    msgEl = el('p', 'sa-msg', '');
     card.appendChild(msgEl);
+    gateEl.appendChild(card);
 
     tabIn.addEventListener('click', function () { swap(false); });
     tabUp.addEventListener('click', function () { swap(true); });
+    themeBtn.addEventListener('click', function () { toggleTheme(); });
+    langBtn.addEventListener('click', function () { toggleLang(); });
 
-    gateEl.appendChild(card);
+    /* the photo drifts with the pointer, like the page portrait */
+    gateEl.addEventListener('mousemove', function (e) {
+      if (!avaEl) return;
+      var r = gateEl.getBoundingClientRect();
+      var dx = (e.clientX - r.left) / r.width - 0.5;
+      var dy = (e.clientY - r.top) / r.height - 0.5;
+      avaEl.style.setProperty('--sax', (dx * 10).toFixed(1) + 'px');
+      avaEl.style.setProperty('--say', (dy * 8).toFixed(1) + 'px');
+    });
+    gateEl.addEventListener('mouseleave', function () {
+      if (!avaEl) return;
+      avaEl.style.setProperty('--sax', '0px'); avaEl.style.setProperty('--say', '0px');
+    });
+
     (document.documentElement || document.body).appendChild(gateEl);
+    avaEl = ava;
+    paint();
     /* some pages rewrite their body after load; keep the gate on top of the document */
     setInterval(function () {
       if (gateEl && gateEl.parentNode && state.user) return;
       if (gateEl && !gateEl.isConnected && !state.user) (document.documentElement || document.body).appendChild(gateEl);
     }, 700);
   }
+
+  function paint() {
+    if (!gateEl) return;
+    var t = T();
+    titleEl.textContent = t.title;
+    subEl.textContent = t.sub;
+    tabIn.textContent = t.tabIn;
+    tabUp.textContent = t.tabUp;
+    bIn.textContent = t.in;
+    bUp.textContent = t.up;
+    mailIn.placeholder = t.email;
+    passIn.placeholder = t.pass;
+    nameUp.placeholder = t.name;
+    mailUp.placeholder = t.email;
+    passUp.placeholder = t.passNew;
+    langBtn.textContent = curLang() === 'ar' ? 'EN' : 'ع';
+    langBtn.setAttribute('aria-label', t.lang);
+    var dark = curTheme() === 'dark';
+    themeBtn.textContent = dark ? '☀' : '☾';
+    themeBtn.setAttribute('aria-label', t.theme);
+    themeBtn.setAttribute('title', t.theme);
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  }
+
+  function toggleTheme() {
+    var next = curTheme() === 'dark' ? 'light' : 'dark';
+    lsSet(THEME_KEYS, next);
+    document.documentElement.setAttribute('data-theme', next);
+    try {
+      var m = document.querySelector('meta[name="theme-color"]');
+      if (m) m.setAttribute('content', next === 'dark' ? '#0D0706' : '#F1E9E4');
+    } catch (e) {}
+    paint();
+  }
+
+  function toggleLang() {
+    var next = curLang() === 'ar' ? 'en' : 'ar';
+    lsSet(LANG_KEYS, next);
+    paint();
+    /* the page keeps its own language script: reload so it picks the same choice up */
+    if (document.getElementById('lang')) setTimeout(function () { location.reload(); }, 200);
+  }
+
   function swap(up) {
     tabIn.classList.toggle('on', !up); tabUp.classList.toggle('on', up);
     formIn.hidden = up; formUp.hidden = !up;
@@ -119,20 +251,20 @@
   }
 
   async function doLogin() {
-    say(T.wait);
+    say(T().wait);
     try {
       var d = await api('/api/login', { method: 'POST', body: { email: mailIn.value, password: passIn.value } });
       setToken(d.token); applyUser(d.user); passIn.value = '';
-    } catch (e) { say(ERR[e.code] || ERR.server, 'bad'); }
+    } catch (e) { say(E(e.code), 'bad'); }
   }
   async function doSignup() {
-    say(T.wait);
+    say(T().wait);
     try {
       var d = await api('/api/signup', { method: 'POST', body: { name: nameUp.value, email: mailUp.value, password: passUp.value } });
       setToken(d.token); applyUser(d.user); passUp.value = '';
     } catch (e) {
-      if (e.code === 'exists') { swap(false); mailIn.value = mailUp.value; say(ERR.exists, 'bad'); return; }
-      say(ERR[e.code] || ERR.server, 'bad');
+      if (e.code === 'exists') { swap(false); mailIn.value = mailUp.value; say(E('exists'), 'bad'); return; }
+      say(E(e.code), 'bad');
     }
   }
 
@@ -179,6 +311,7 @@
   var ready = new Promise(function (r) { resolveReady = r; });
 
   async function boot() {
+    ensureCss();
     buildGate();
     if (!token()) { applyUser(null); state.ready = true; resolveReady(); return; }
     try {
@@ -186,7 +319,7 @@
       applyUser(d.user);
     } catch (e) {
       applyUser(null);
-      if (e.code === 'banned') say(ERR.banned, 'bad');
+      if (e.code === 'banned') say(E('banned'), 'bad');
     }
     state.ready = true; resolveReady();
   }
