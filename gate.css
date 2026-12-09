@@ -25,7 +25,8 @@
 .sa-go:hover{background:var(--sa-red-d);border-color:var(--sa-red-d)}
 .sa-msg{margin:0;font-size:12.5px;line-height:1.6;min-height:1.2em;color:var(--sa-muted)}
 .sa-msg.bad{color:var(--sa-red-d);font-weight:700}
-html.sa-gated body{overflow:hidden!important;visibility:hidden!important}
+html.sa-gated body,html.sa-checking body{overflow:hidden!important;visibility:hidden!important}
+.sa-gate[hidden]{display:none!important}
 html.sa-gated .sa-gate{visibility:visible!important}
 
 /* signed-in links (see page-chip.js) */
