@@ -408,8 +408,8 @@ html[data-theme="dark"] .pv-tools .i-moon{display:none}
     html = html.replace('data-ar="ملفات الكورس" data-en="Course files">ملفات الكورس<', 'data-ar="ذاكر معي" data-en="Study with me">ذاكر معي<');
     html = html.replace("{ar:'ملفات الكورس — عبدالرحمن حامد',en:'Course files — Abdelrahman Hamed'}", "{ar:'ذاكر معي — عبدالرحمن حامد',en:'Study with me — Abdelrahman Hamed'}");
     // 13. the site login fronts the page: the gate rides along inside the written document
-    html = html.replace('<head>', '<head>\n<link rel="stylesheet" href="/preview/gate.css">\n<script>try{var _st=localStorage.getItem("study.token");document.documentElement.className+=_st?" sa-checking":" sa-gated";if(_st)setTimeout(function(){try{document.documentElement.classList.remove("sa-checking");}catch(e){}},6000);}catch(e){document.documentElement.className+=" sa-gated";}<\/script>', 1);
-    html = html.replace('</body>', '<script src="/preview/study-config.js"><\/script>\n<script src="/preview/auth.js"><\/script>\n<script src="/preview/page-chip.js"><\/script>\n</body>');
+    html = html.replace('<head>', '<head>\n<link rel="stylesheet" href="/preview/gate.css?v=7">\n<script>try{var _st=localStorage.getItem("study.token");document.documentElement.className+=_st?" sa-checking":" sa-gated";if(_st)setTimeout(function(){try{document.documentElement.classList.remove("sa-checking");}catch(e){}},6000);}catch(e){document.documentElement.className+=" sa-gated";}<\/script>', 1);
+    html = html.replace('</body>', '<script src="/preview/study-config.js?v=7"><\/script>\n<script src="/preview/auth.js?v=7"><\/script>\n<script src="/preview/page-chip.js?v=7"><\/script>\n</body>');
     // 12. the name gate comes out: the page opens straight through.
     //     The real email+code login will sit in front of the whole site, not inside this page,
     //     so nothing here waits on it. Only the gate markup goes.
@@ -449,8 +449,8 @@ html[data-theme="dark"] .pv-tools .i-moon{display:none}
     });
 })();
 </script>
-<link rel="stylesheet" href="/preview/gate.css">
-<script src="/preview/study-config.js"></script>
-<script src="/preview/auth.js"></script>
+<link rel="stylesheet" href="/preview/gate.css?v=7">
+<script src="/preview/study-config.js?v=7"></script>
+<script src="/preview/auth.js?v=7"></script>
 </body>
 </html>
