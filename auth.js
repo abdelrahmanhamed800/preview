@@ -303,6 +303,7 @@
   function showGate(on) {
     buildGate();
     gateEl.hidden = !on;
+    if (on) { try { performance.mark('sa-form'); } catch (e) {} }
     document.documentElement.classList.toggle('sa-gated', !!on);
     if (on) setTimeout(function () { try { mailIn.focus(); } catch (e) {} }, 60);
   }
@@ -331,6 +332,7 @@
     state.user = u ? { id: u.id, name: u.name, email: u.email, role: u.role, isOwner: u.role === 'owner' } : null;
     try { document.documentElement.classList.remove('sa-checking', 'sa-boot'); } catch (e) {}
     saveUser(state.user);
+    if (state.user) { try { performance.mark('sa-page'); } catch (e) {} }
     loading(false);
     showGate(!state.user);
     if (state.user && changed) logPage();
