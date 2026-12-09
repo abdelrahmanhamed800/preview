@@ -16,7 +16,8 @@
   } else {
     root.className += ' sa-gated';
   }
-  var V = '?v=10';
+  var m = SELF.match(/[?&]v=([^&]+)/);
+  var V = '?v=' + (m ? m[1] : '10');
   var files = ['study-config.js', 'auth.js', 'page-chip.js'];
   (function next(i) {
     if (i >= files.length) return;
