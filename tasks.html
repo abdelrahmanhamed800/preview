@@ -81,9 +81,19 @@
     if(!items.length){ if(emptyText){var e=document.createElement('li');e.className='empty';e.textContent=emptyText;ul.appendChild(e);} return; }
     items.forEach(function(t){ul.appendChild(row(t,late));});
   }
+  function cacheKey(){ return 'study.tasks.'+(window.StudyAuth.user?window.StudyAuth.user.id:''); }
+  function loadCache(){ try{ return JSON.parse(localStorage.getItem(cacheKey())||'[]')||[]; }catch(e){ return []; } }
+  function saveCache(list){ try{ localStorage.setItem(cacheKey(),JSON.stringify(list)); }catch(e){} }
+  function merge(server,local){
+    var by={}; server.forEach(function(t){by[t.id]=t;});
+    local.forEach(function(t){ if(!by[t.id]) by[t.id]=t; });
+    return Object.keys(by).map(function(k){return by[k];}).sort(function(a,b){return b.created_at-a.created_at;});
+  }
   async function render(){
     var A=window.StudyAuth; if(!A.user) return;
-    var all=await A.tasks.list();
+    var all;
+    try{ all=merge(await A.tasks.list(), loadCache()); }catch(e){ all=loadCache(); }
+    saveCache(all);
     var today=A.todayKey();
     var open=all.filter(function(t){return !t.done;});
     var todayOpen=open.filter(function(t){return t.day===today;});
@@ -98,16 +108,29 @@
     $('cntLate').textContent=String(late.length);
     $('cntDone').textContent=String(doneToday.length);
   }
-  async function toggle(t){ await window.StudyAuth.tasks.set(t.id,!t.done); render(); }
+  async function toggle(t){
+    t.done=t.done?0:1; t.done_at=t.done?Date.now():null;
+    saveCache(loadCache().map(function(x){return x.id===t.id?t:x;}));
+    render();
+    try{ await window.StudyAuth.tasks.set(t.id,!!t.done); }catch(e){}
+  }
   async function remove(t){
     if(!confirm('تمسح «'+t.text+'»؟')) return;
-    await window.StudyAuth.tasks.remove(t.id); render();
+    saveCache(loadCache().filter(function(x){return x.id!==t.id;}));
+    render();
+    try{ await window.StudyAuth.tasks.remove(t.id); }catch(e){}
   }
   $('addForm').addEventListener('submit',async function(e){
     e.preventDefault();
     var inp=$('taskInput');var v=inp.value.trim(); if(!v) return;
     inp.value=''; inp.disabled=true;
-    try{ await window.StudyAuth.tasks.add(v); await render(); }
+    var tmp={id:'tmp-'+Date.now(),text:v,done:0,day:window.StudyAuth.todayKey(),created_at:Date.now(),done_at:null};
+    saveCache(loadCache().concat([tmp])); render();
+    try{
+      var saved=await window.StudyAuth.tasks.add(v);
+      saveCache(loadCache().filter(function(x){return x.id!==tmp.id;}).concat([saved]));
+      render();
+    }catch(e){ saveCache(loadCache().filter(function(x){return x.id!==tmp.id;})); render(); }
     finally{ inp.disabled=false; inp.focus(); }
   });
   $('signOut').addEventListener('click',function(){window.StudyAuth.signOut();});
