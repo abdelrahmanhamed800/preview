@@ -66,10 +66,4 @@
     head.appendChild(s);
   });
 
-  /* keep these files on the device: the next visit does not wait on the network */
-  if ('serviceWorker' in navigator) {
-    try {
-      navigator.serviceWorker.register(BASE + 'sw.js', { scope: BASE, updateViaCache: 'none' }).catch(function () {});
-    } catch (e) {}
-  }
 })();
