@@ -69,3 +69,27 @@ html.sa-gated body,html.sa-checking body{overflow:hidden!important;visibility:hi
 .sa-chip-owner{background:#E2402F;border-color:#E2402F;color:#fff}
 html[data-theme="dark"] .sa-chip{background:#1B0D0B;color:#F1E9E4;border-color:rgba(241,233,228,.15)}
 html[data-theme="dark"] .sa-chip-owner{background:#E2402F;border-color:#E2402F;color:#fff}
+
+/* account chip + menu */
+.sa-acc-wrap{position:relative;display:inline-flex;align-items:center}
+.sa-acc-fixed{position:fixed;top:14px;left:14px;z-index:9997;display:flex;gap:8px;direction:rtl}
+.sa-acc{width:38px;height:38px;padding:0;border-radius:50%;border:1px solid rgba(22,11,9,.16);background:#F8F2EE;color:#160B09;
+  font:inherit;font-size:13px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;
+  box-shadow:0 8px 18px -12px rgba(42,13,10,.45)}
+.sa-acc:hover{border-color:#E2402F;color:#E2402F}
+.sa-acc-photo{border-color:rgba(226,64,47,.5)}
+.sa-acc img{width:100%;height:100%;object-fit:cover;display:block}
+html[data-theme="dark"] .sa-acc{background:#1B0D0B;color:#F1E9E4;border-color:rgba(241,233,228,.2)}
+.sa-acc-menu{position:absolute;top:calc(100% + 8px);left:0;min-width:210px;max-width:78vw;padding:10px;border-radius:16px;
+  background:#FFFDFC;color:#160B09;border:1px solid rgba(22,11,9,.12);box-shadow:0 22px 44px -26px rgba(42,13,10,.55);
+  display:flex;flex-direction:column;gap:4px;direction:rtl;text-align:start;z-index:9999}
+html[data-theme="dark"] .sa-acc-menu{background:#1B0D0B;color:#F1E9E4;border-color:rgba(241,233,228,.18)}
+.sa-acc-name{font-weight:800;font-size:14px;line-height:1.4;padding:2px 6px}
+.sa-acc-mail{font-size:12px;color:rgba(22,11,9,.6);padding:0 6px 6px;word-break:break-all}
+html[data-theme="dark"] .sa-acc-mail{color:rgba(241,233,228,.62)}
+.sa-acc-item{display:block;width:100%;text-align:start;padding:10px 10px;border-radius:10px;border:0;background:transparent;
+  color:inherit;font:inherit;font-size:13.5px;font-weight:600;text-decoration:none;cursor:pointer}
+.sa-acc-item:hover{background:rgba(226,64,47,.1);color:#C5301F}
+html[data-theme="dark"] .sa-acc-item:hover{color:#FF8A7B}
+.sa-acc-out{border-top:1px solid rgba(22,11,9,.1);border-radius:0 0 10px 10px;margin-top:2px;padding-top:12px;color:#C5301F}
+html[data-theme="dark"] .sa-acc-out{border-top-color:rgba(241,233,228,.14);color:#FF8A7B}
