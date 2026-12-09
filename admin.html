@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#F1E9E4">
+<meta name="robots" content="noindex">
+<title>لوحة المتابعة — ذاكر معي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/preview/study.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand"><i></i><span>لوحة المتابعة</span></div>
+    <div class="who">
+      <a class="chip" href="/preview/tasks.html">قايمتي</a>
+      <button class="chip" id="signOut" type="button">خروج</button>
+    </div>
+  </div>
+
+  <div class="head">
+    <h1>الناس والحركة</h1>
+    <p class="date">كل واحد سجل، وإيميله، وكل حركة عملها.</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b id="stUsers">0</b><span>مستخدم</span></div>
+    <div class="stat"><b id="stTasks">0</b><span>مهمة</span></div>
+    <div class="stat"><b id="stDone">0</b><span>خلصت</span></div>
+  </div>
+
+  <div id="denied" class="empty" hidden>الصفحة دي لصاحب الموقع بس.</div>
+  <div class="ulist" id="users"></div>
+</div>
+
+<script src="/preview/study-config.js"></script>
+<script src="/preview/auth.js"></script>
+<script>
+(function(){
+  'use strict';
+  var $=function(id){return document.getElementById(id);};
+  var LABEL={signin:'دخل الموقع',account_created:'عمل حساب',owner_created:'اتعمل حساب المالك',page:'فتح صفحة',task_add:'زوّد مهمة',task_done:'خلّص مهمة',task_undo:'رجّع مهمة',task_delete:'مسح مهمة',admin_ban:'اتحظر',admin_unban:'اتفك الحظر',admin_reset:'اتغيرت كلمة السر'};
+  function when(ms){
+    if(!ms) return '—';
+    var diff=Date.now()-ms;
+    try{
+      if(diff<60000) return 'دلوقتي';
+      if(diff<3600000) return Math.round(diff/60000)+' دقيقة';
+      if(diff<86400000) return Math.round(diff/3600000)+' ساعة';
+      return new Date(ms).toLocaleDateString('ar-EG',{day:'numeric',month:'short'})+' '+new Date(ms).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
+    }catch(e){return '—';}
+  }
+  async function render(){
+    var A=window.StudyAuth; if(!A.user) return;
+    if(!A.user.isOwner){ $('denied').hidden=false; $('users').innerHTML=''; return; }
+    $('denied').hidden=true;
+    var rows=await A.admin.users();
+    var box=$('users'); box.innerHTML='';
+    var totalTasks=0,done=0;
+    rows.forEach(function(u){ totalTasks+=u.task_count||0; done+=u.done_count||0; });
+    $('stUsers').textContent=String(rows.length);
+    $('stTasks').textContent=String(totalTasks);
+    $('stDone').textContent=String(done);
+    if(!rows.length){ var e=document.createElement('div'); e.className='empty'; e.textContent='لسه مفيش حد سجل.'; box.appendChild(e); return; }
+    rows.forEach(function(u){ box.appendChild(card(u)); });
+  }
+  function card(u){
+    var wrap=document.createElement('div'); wrap.className='user'+(u.banned?' banned':'');
+    var head=document.createElement('button'); head.type='button'; head.className='uhead';
+    var mail=document.createElement('span'); mail.className='mail';
+    var b=document.createElement('b'); b.textContent=u.name||u.email;
+    if(u.role==='owner'){ var bd=document.createElement('span'); bd.className='badge'; bd.textContent='المالك'; b.appendChild(bd); }
+    var s=document.createElement('span'); s.textContent=u.email;
+    var s2=document.createElement('span'); s2.textContent='دخل '+(u.signin_count||0)+' مرة · آخر ظهور '+when(u.last_seen_at)+(u.banned?' · محظور':'');
+    mail.appendChild(b); mail.appendChild(s); mail.appendChild(s2);
+    var caret=document.createElement('span'); caret.className='caret'; caret.textContent='▾';
+    head.appendChild(mail); head.appendChild(caret);
+
+    var body=document.createElement('div'); body.className='ubody'; body.hidden=true;
+    body.appendChild(tools(u));
+
+    var h1=document.createElement('h3'); h1.textContent='المهام'; body.appendChild(h1);
+    var tasksBox=document.createElement('div'); tasksBox.className='muted'; tasksBox.textContent='بتحمّل…'; body.appendChild(tasksBox);
+
+    var h2=document.createElement('h3'); h2.textContent='الحركة'; body.appendChild(h2);
+    var actBox=document.createElement('div'); actBox.className='muted'; actBox.textContent='بتحمّل…'; body.appendChild(actBox);
+
+    var loaded=false;
+    head.addEventListener('click',async function(){
+      body.hidden=!body.hidden; caret.textContent=body.hidden?'▾':'▴';
+      if(body.hidden||loaded) return;
+      loaded=true;
+      try{
+        var d=await window.StudyAuth.admin.user(u.id);
+        tasksBox.innerHTML=''; actBox.innerHTML='';
+        if(!d.tasks.length){ tasksBox.textContent='مفيش مهام.'; }
+        else d.tasks.forEach(function(t){
+          var line=document.createElement('div'); line.className='tline';
+          var dot=document.createElement('span'); dot.className='dot'+(t.done?' ok':'');
+          var g=document.createElement('span'); g.className='grow'; g.textContent=(t.done?'✓ ':'')+t.text+' · '+t.day;
+          var tm=document.createElement('time'); tm.textContent=when(t.created_at);
+          line.appendChild(dot); line.appendChild(g); line.appendChild(tm); tasksBox.appendChild(line);
+        });
+        if(!d.activity.length){ actBox.textContent='مفيش حركة.'; }
+        else d.activity.forEach(function(a){
+          var line=document.createElement('div'); line.className='tline';
+          var dot=document.createElement('span'); dot.className='dot';
+          var g=document.createElement('span'); g.className='grow';
+          g.textContent=(LABEL[a.type]||a.type)+(a.text?' · '+a.text:'');
+          var tm=document.createElement('time'); tm.textContent=when(a.at);
+          line.appendChild(dot); line.appendChild(g); line.appendChild(tm); actBox.appendChild(line);
+        });
+      }catch(e){ tasksBox.textContent='مش قادر أجيب البيانات.'; actBox.textContent=''; }
+    });
+    wrap.appendChild(head); wrap.appendChild(body);
+    return wrap;
+  }
+  function tools(u){
+    var row=document.createElement('div'); row.className='btnrow';
+    if(u.role!=='owner'){
+      var ban=document.createElement('button'); ban.type='button'; ban.className='btn '+(u.banned?'ok':'danger');
+      ban.textContent=u.banned?'فك الحظر':'احظر';
+      ban.addEventListener('click',async function(){
+        ban.disabled=true;
+        try{ await window.StudyAuth.admin.ban(u.id,!u.banned); await render(); }catch(e){ ban.disabled=false; }
+      });
+      var rst=document.createElement('button'); rst.type='button'; rst.className='btn';
+      rst.textContent='كلمة سر جديدة';
+      rst.addEventListener('click',async function(){
+        if(!confirm('تعمل كلمة سر جديدة لـ '+u.email+'؟ الحساب هيخرج من كل الأجهزة.')) return;
+        rst.disabled=true;
+        try{
+          var d=await window.StudyAuth.admin.reset(u.id);
+          var box=document.createElement('div'); box.className='tempbox';
+          box.innerHTML='كلمة السر الجديدة (بتظهر مرة واحدة بس):<br><code></code>';
+          box.querySelector('code').textContent=d.temp;
+          row.parentNode.insertBefore(box,row.nextSibling);
+        }catch(e){}
+        rst.disabled=false;
+      });
+      row.appendChild(ban); row.appendChild(rst);
+    } else {
+      var tag=document.createElement('span'); tag.className='muted'; tag.textContent='حسابك انت — مفيش حظر ولا تغيير كلمة سر من هنا.';
+      row.appendChild(tag);
+    }
+    return row;
+  }
+  $('signOut').addEventListener('click',function(){ window.StudyAuth.signOut(); });
+  window.StudyAuth.onChange(function(u){ if(u) render(); else { $('users').innerHTML=''; } });
+})();
+</script>
+</body>
+</html>
