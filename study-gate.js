@@ -16,7 +16,7 @@
   } else {
     root.className += ' sa-gated';
   }
-  var V = '?v=9';
+  var V = '?v=10';
   var files = ['study-config.js', 'auth.js', 'page-chip.js'];
   (function next(i) {
     if (i >= files.length) return;
