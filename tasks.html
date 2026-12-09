@@ -17,8 +17,6 @@
     <div class="brand"><i></i><span>ذاكر معي</span></div>
     <div class="who" id="who" hidden>
       <b id="whoName"></b><span class="badge" id="ownerBadge" hidden>المالك</span>
-      <a class="chip" id="adminLink" href="/preview/admin.html" hidden>لوحة المتابعة</a>
-      <button class="chip" id="signOut" type="button">خروج</button>
     </div>
   </div>
 
@@ -133,14 +131,12 @@
     }catch(e){ saveCache(loadCache().filter(function(x){return x.id!==tmp.id;})); render(); }
     finally{ inp.disabled=false; inp.focus(); }
   });
-  $('signOut').addEventListener('click',function(){window.StudyAuth.signOut();});
   $('dateLine').textContent=fmtDay();
   window.StudyAuth.onChange(function(u){
     $('who').hidden=!u;
     if(u){
       $('whoName').textContent=u.name||'';
       $('ownerBadge').hidden=!u.isOwner;
-      $('adminLink').hidden=!u.isOwner;
       render();
     }
   });
