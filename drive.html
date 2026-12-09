@@ -407,6 +407,9 @@ html[data-theme="dark"] .pv-tools .i-moon{display:none}
     html = html.replace('<meta property="og:title" content="ملفات الكورس — عبدالرحمن حامد">', '<meta property="og:title" content="ذاكر معي — عبدالرحمن حامد">');
     html = html.replace('data-ar="ملفات الكورس" data-en="Course files">ملفات الكورس<', 'data-ar="ذاكر معي" data-en="Study with me">ذاكر معي<');
     html = html.replace("{ar:'ملفات الكورس — عبدالرحمن حامد',en:'Course files — Abdelrahman Hamed'}", "{ar:'ذاكر معي — عبدالرحمن حامد',en:'Study with me — Abdelrahman Hamed'}");
+    // 13. the site login fronts the page: the gate rides along inside the written document
+    html = html.replace('<head>', '<head>\n<link rel="stylesheet" href="/preview/gate.css">\n<script>try{if(!localStorage.getItem("study.token"))document.documentElement.className+=" sa-gated";}catch(e){}<\/script>', 1);
+    html = html.replace('</body>', '<script src="/preview/study-config.js"><\/script>\n<script src="/preview/auth.js"><\/script>\n</body>');
     // 12. the name gate comes out: the page opens straight through.
     //     The real email+code login will sit in front of the whole site, not inside this page,
     //     so nothing here waits on it. Only the gate markup goes.
