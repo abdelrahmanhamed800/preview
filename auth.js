@@ -22,6 +22,7 @@
       name: 'اسمك الثنائي', email: 'الإيميل',
       pass: 'كلمة السر', passNew: 'كلمة السر (٨ حروف على الأقل)',
       wait: 'ثانية واحدة…',
+      upHint: 'حساب جديد للزوار الجدد: اسمك الثنائي، إيميلك، وكلمة سر.',
       theme: 'الوضع الليلي', lang: 'English'
     },
     en: {
@@ -32,6 +33,7 @@
       name: 'Your full name', email: 'Email',
       pass: 'Password', passNew: 'Password (8+ characters)',
       wait: 'One second…',
+      upHint: 'New account: your full name, your email, then a password.',
       theme: 'Dark mode', lang: 'العربية'
     }
   };
@@ -106,14 +108,14 @@
 
   /* ---------- gate ---------- */
   var gateEl, msgEl, tabIn, tabUp, formIn, formUp, mailIn, passIn, nameUp, mailUp, passUp;
-  var titleEl, subEl, bIn, bUp, themeBtn, langBtn, avaEl;
+  var titleEl, subEl, bIn, bUp, themeBtn, langBtn, avaEl, upHint;
 
   function el(tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }
 
   function ensureCss() {
     if (document.querySelector('link[data-sa-css]')) return;
     var l = document.createElement('link');
-    l.rel = 'stylesheet'; l.href = BASE + 'gate.css?v=8'; l.setAttribute('data-sa-css', '');
+    l.rel = 'stylesheet'; l.href = BASE + 'gate.css?v=9'; l.setAttribute('data-sa-css', '');
     (document.head || document.documentElement).appendChild(l);
   }
 
@@ -153,6 +155,8 @@
     card.appendChild(formIn);
 
     formUp = el('form', 'sa-form-col');
+    upHint = el('p', 'sa-hint', T().upHint);
+    formUp.appendChild(upHint);
     nameUp = el('input', 'sa-input'); nameUp.type = 'text'; nameUp.placeholder = T().name; nameUp.autocomplete = 'name';
     mailUp = el('input', 'sa-input'); mailUp.type = 'email'; mailUp.placeholder = T().email; mailUp.autocomplete = 'email';
     passUp = el('input', 'sa-input'); passUp.type = 'password'; passUp.placeholder = T().passNew; passUp.autocomplete = 'new-password';
@@ -203,6 +207,7 @@
     tabUp.textContent = t.tabUp;
     bIn.textContent = t.in;
     bUp.textContent = t.up;
+    upHint.textContent = t.upHint;
     mailIn.placeholder = t.email;
     passIn.placeholder = t.pass;
     nameUp.placeholder = t.name;
