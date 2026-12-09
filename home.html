@@ -4,6 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#F1E9E4">
+<script>
+/* A preview must never be shown from an old copy. If the page on screen was
+   restored from the back/forward cache, or is older than the deployed build,
+   it reloads itself once. */
+(function(){
+  var B='2026-12-09-1716';
+  addEventListener('pageshow',function(e){ if(e.persisted) location.reload(); });
+  try{
+    fetch('/preview/build.txt?t='+Date.now(),{cache:'no-store'})
+      .then(function(r){return r.text()})
+      .then(function(v){ v=(v||'').trim();
+        if(v && v!==B && !sessionStorage.getItem('pv-'+v)){ sessionStorage.setItem('pv-'+v,'1'); location.reload(); } })
+      .catch(function(){});
+  }catch(e){}
+})();
+</script>
+
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
