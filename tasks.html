@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#F1E9E4">
+<meta name="robots" content="noindex">
+<title>قايمة مهامي — ذاكر معي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/preview/study.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand"><i></i><span>ذاكر معي</span></div>
+    <div class="who" id="who" hidden>
+      <b id="whoName"></b><span class="badge" id="ownerBadge" hidden>المالك</span>
+      <a class="chip" id="adminLink" href="/preview/admin.html" hidden>لوحة المتابعة</a>
+      <button class="chip" id="signOut" type="button">خروج</button>
+    </div>
+  </div>
+
+  <div class="head">
+    <h1>قايمة مهامي</h1>
+    <p class="date" id="dateLine"></p>
+  </div>
+
+  <form class="addrow" id="addForm">
+    <input id="taskInput" type="text" maxlength="300" placeholder="اكتب مهمة… مثلاً: مراجعة شابتر ٣ فيزيا" autocomplete="off">
+    <button type="submit">زوّد</button>
+  </form>
+
+  <section id="secToday">
+    <h2>النهاردة <em id="cntToday">0</em></h2>
+    <ul id="listToday"></ul>
+  </section>
+  <section id="secLate" hidden>
+    <h2>متأخر <em id="cntLate">0</em></h2>
+    <ul id="listLate"></ul>
+  </section>
+  <section id="secDone" hidden>
+    <h2>خلصت النهاردة <em id="cntDone">0</em></h2>
+    <ul id="listDone"></ul>
+  </section>
+
+  <p class="foot">كل حاجة بتتخزن في حسابك، وبتلاقيها على أي جهاز تدخل منه.</p>
+</div>
+
+<script src="/preview/study-config.js"></script>
+<script src="/preview/auth.js"></script>
+<script>
+(function(){
+  'use strict';
+  var $=function(id){return document.getElementById(id);};
+  var TICK='<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function fmtDay(){try{return new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});}catch(e){return '';}}
+  function fmtTime(ms){try{return new Date(ms).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});}catch(e){return '';}}
+
+  function row(t,late){
+    var li=document.createElement('li');
+    li.className='task'+(t.done?' done':'');
+    var tick=document.createElement('button');
+    tick.type='button';tick.className='tick';tick.setAttribute('role','checkbox');
+    tick.setAttribute('aria-checked',t.done?'true':'false');tick.innerHTML=TICK;
+    tick.setAttribute('aria-label',t.done?'رجّعها':'خلصتها');
+    tick.addEventListener('click',function(){toggle(t);});
+    var txt=document.createElement('div');txt.className='txt';
+    var s=document.createElement('span');s.textContent=t.text;txt.appendChild(s);
+    var m=document.createElement('span');m.className='meta';
+    m.textContent=(t.done&&t.done_at?'خلصتها '+fmtTime(t.done_at):late?'من يوم '+t.day:fmtTime(t.created_at));
+    txt.appendChild(m);
+    var del=document.createElement('button');del.type='button';del.className='del';del.textContent='×';
+    del.setAttribute('aria-label','امسح');del.addEventListener('click',function(){remove(t);});
+    li.appendChild(tick);li.appendChild(txt);li.appendChild(del);
+    return li;
+  }
+  function fill(id,items,emptyText,late){
+    var ul=$(id);ul.innerHTML='';
+    if(!items.length){ if(emptyText){var e=document.createElement('li');e.className='empty';e.textContent=emptyText;ul.appendChild(e);} return; }
+    items.forEach(function(t){ul.appendChild(row(t,late));});
+  }
+  async function render(){
+    var A=window.StudyAuth; if(!A.user) return;
+    var all=await A.tasks.list();
+    var today=A.todayKey();
+    var open=all.filter(function(t){return !t.done;});
+    var todayOpen=open.filter(function(t){return t.day===today;});
+    var late=open.filter(function(t){return t.day!==today;});
+    var doneToday=all.filter(function(t){return t.done&&t.day===today;});
+    fill('listToday',todayOpen,'مفيش حاجة النهاردة. اكتب أول مهمة فوق.',false);
+    fill('listLate',late,'',true);
+    fill('listDone',doneToday,'',false);
+    $('secLate').hidden=!late.length;
+    $('secDone').hidden=!doneToday.length;
+    $('cntToday').textContent=String(todayOpen.length);
+    $('cntLate').textContent=String(late.length);
+    $('cntDone').textContent=String(doneToday.length);
+  }
+  async function toggle(t){ await window.StudyAuth.tasks.set(t.id,!t.done); render(); }
+  async function remove(t){
+    if(!confirm('تمسح «'+t.text+'»؟')) return;
+    await window.StudyAuth.tasks.remove(t.id); render();
+  }
+  $('addForm').addEventListener('submit',async function(e){
+    e.preventDefault();
+    var inp=$('taskInput');var v=inp.value.trim(); if(!v) return;
+    inp.value=''; inp.disabled=true;
+    try{ await window.StudyAuth.tasks.add(v); await render(); }
+    finally{ inp.disabled=false; inp.focus(); }
+  });
+  $('signOut').addEventListener('click',function(){window.StudyAuth.signOut();});
+  $('dateLine').textContent=fmtDay();
+  window.StudyAuth.onChange(function(u){
+    $('who').hidden=!u;
+    if(u){
+      $('whoName').textContent=u.name||'';
+      $('ownerBadge').hidden=!u.isOwner;
+      $('adminLink').hidden=!u.isOwner;
+      render();
+    }
+  });
+})();
+</script>
+</body>
+</html>
