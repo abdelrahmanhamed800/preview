@@ -30,6 +30,8 @@
     'html.sa-boot body{visibility:hidden!important;overflow:hidden!important}';
   head.appendChild(boot);
 
+  try { performance.mark('sa-boot'); } catch (e) {}
+
   if (!tok) root.className += ' sa-boot sa-gated';
   else if (!fresh) root.className += ' sa-boot sa-checking';
 
