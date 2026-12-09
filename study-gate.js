@@ -16,11 +16,12 @@
   } else {
     root.className += ' sa-gated';
   }
+  var V = '?v=8';
   var files = ['study-config.js', 'auth.js', 'page-chip.js'];
   (function next(i) {
     if (i >= files.length) return;
     var s = document.createElement('script');
-    s.src = BASE + files[i];
+    s.src = BASE + files[i] + V;
     s.onload = function () { next(i + 1); };
     s.onerror = function () { next(i + 1); };
     document.head.appendChild(s);
