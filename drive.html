@@ -117,7 +117,7 @@ header.bar{
 header.bar .mark{
   display:inline-flex;align-items:baseline;gap:.1em;
   font-family:var(--font-display);font-weight:400;font-size:1.4rem;line-height:1;
-  letter-spacing:-.055em;color:var(--fg);padding-bottom:.06em;margin-inline-start:auto;
+  letter-spacing:-.055em;color:var(--fg);padding-bottom:.06em;margin-inline-start:0;
 }
 header.bar .mark::after{content:'';width:.19em;height:.19em;background:var(--red);border-radius:.02em}
 .pill{
@@ -313,6 +313,35 @@ footer{
 }
 .pv-badge::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--red-b)}
 
+/* the switches leave the bar and live in a fixed group at the physical top-left,
+   the same corner they occupy on the home page and the Quran page */
+header.bar{padding-left:104px}
+@media(max-width:480px){header.bar{gap:6px;padding-left:98px}header.bar .pill{min-height:32px;padding:0 10px;font-size:12px}}
+
+/* ---------- theme + language switches: fixed, top-left, same as the home page ---------- */
+.pv-tools{
+  position:fixed;top:14px;left:14px;z-index:200;
+  display:flex;align-items:center;gap:8px;direction:ltr;
+}
+.pv-tools .icon-btn{
+  width:38px;height:38px;border-radius:50%;border:1px solid var(--border-2);
+  display:grid;place-items:center;background:var(--bg-2);color:var(--fg);
+  cursor:pointer;transition:transform .25s,border-color .25s;
+}
+.pv-tools .icon-btn:hover{transform:rotate(-12deg);border-color:var(--red)}
+.pv-tools .icon-btn svg{width:17px;height:17px}
+.pv-tools .lang-btn{
+  display:inline-flex;align-items:center;justify-content:center;min-height:38px;
+  padding:6px 13px;border-radius:999px;border:1px solid var(--border-2);
+  background:var(--bg-2);color:var(--fg);cursor:pointer;
+  font-family:var(--font-body);font-size:.8rem;font-weight:700;line-height:1;
+  transition:border-color .25s,color .25s;
+}
+.pv-tools .lang-btn:hover{border-color:var(--red);color:var(--red)}
+.pv-tools .i-sun{display:none}
+html[data-theme="dark"] .pv-tools .i-sun{display:block}
+html[data-theme="dark"] .pv-tools .i-moon{display:none}
+
 </script>
 <script>
 (function () {
@@ -342,6 +371,13 @@ footer{
     // 7. noindex + preview badge
     html = html.replace('<meta property="og:type" content="website">', '<meta property="og:type" content="website">\n<meta name="robots" content="noindex">');
     html = html.replace('<script>(function(){', '<div class="pv-badge">معاينة \u00b7 مش الصفحة الحية</div>\n<script>(function(){');
+    // 8. one storage key set across the three pages
+    html = html.replace(/localStorage\.(getItem|setItem)\((['"])theme\2/g, 'localStorage.$1($2ah-theme$2');
+    html = html.replace(/localStorage\.(getItem|setItem)\((['"])lang\2/g, 'localStorage.$1($2ah-lang$2');
+    // 9. home link goes to the preview home, so the three previews sit together
+    html = html.replace('<a class="pill" href="/index.html">', '<a class="pill" href="/preview/home.html">');
+    // 10. the two switches move out of the bar into a fixed top-left group
+    html = html.replace('</body>', '<script>(function(){function go(){var t=document.getElementById("theme"),l=document.getElementById("lang");if(!t||!l)return;var b=document.createElement("div");b.className="pv-tools";b.appendChild(t);b.appendChild(l);document.body.appendChild(b);}if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",go);}else{go();}})();<\/script></body>');
     return html;
   }
   fetch('/drive.html', { cache: 'no-store' })
