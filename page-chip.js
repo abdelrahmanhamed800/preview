@@ -3,6 +3,8 @@
    admin page for the owner). Renders nothing while signed out. */
 (function () {
   'use strict';
+  var SELF = (document.currentScript && document.currentScript.src) || '';
+  var BASE = SELF ? SELF.replace(/[^\/]*$/, '') : '/';
   function when(cb, n) {
     n = n || 0;
     if (window.StudyAuth && window.StudyAuth.onChange) return cb();
@@ -21,9 +23,9 @@
       bar = document.createElement('div');
       bar.className = 'sa-chips';
       var t = document.createElement('a');
-      t.className = 'sa-chip'; t.href = '/preview/tasks.html'; t.textContent = 'قايمة مهامي';
+      t.className = 'sa-chip'; t.href = BASE + 'tasks.html'; t.textContent = 'قايمة مهامي';
       var ad = document.createElement('a');
-      ad.className = 'sa-chip sa-chip-owner'; ad.href = '/preview/admin.html';
+      ad.className = 'sa-chip sa-chip-owner'; ad.href = BASE + 'admin.html';
       ad.textContent = 'لوحة المتابعة'; ad.setAttribute('data-admin', '');
       ad.hidden = !u.isOwner;
       bar.appendChild(t); bar.appendChild(ad);
