@@ -6,9 +6,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>القرآن — عبدالرحمن حامد (معاينة)</title>
-<meta name="description" content="استمع لكل سور القرآن الكريم بصوت ١٢ قارئ، في صفحة واحدة بسيطة.">
+<meta name="description" content="استمع لكل سور القرآن الكريم بصوت ١٣ قارئ، في صفحة واحدة بسيطة.">
 <meta property="og:title" content="القرآن — عبدالرحمن حامد">
-<meta property="og:description" content="استمع لكل سور القرآن الكريم بصوت ١٢ قارئ، في صفحة واحدة بسيطة.">
+<meta property="og:description" content="استمع لكل سور القرآن الكريم بصوت ١٣ قارئ، في صفحة واحدة بسيطة.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#F1E9E4">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -1135,5 +1135,41 @@ html[data-theme="dark"] .pv-tools .i-moon{display:none}
 <script src="/preview/study-config.js?v=7"></script>
 <script src="/preview/auth.js?v=7"></script>
 <script src="/preview/page-chip.js?v=7"></script>
+<script>
+/* the reciter count in this page's own description follows the list actually on the page */
+(function () {
+    function sync() {
+        var n = document.querySelectorAll('.rec').length;
+        if (!n) return;
+        var ar = String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; });
+        var text = 'استمع لكل سور القرآن الكريم بصوت ' + ar + ' قارئ، في صفحة واحدة بسيطة.';
+        var m1 = document.querySelector('meta[name="description"]');
+        var m2 = document.querySelector('meta[property="og:description"]');
+        if (m1) m1.setAttribute('content', text);
+        if (m2) m2.setAttribute('content', text);
+    }
+    function boot() { sync(); setTimeout(sync, 900); setTimeout(sync, 2600); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+</script>
+<script>
+/* A page has to open at the top. The login gate focuses its email field while its
+   styles are still loading, which can drag the document down to the end of the page.
+   This keeps the first paint at the top and steps aside the moment the visitor
+   touches the page, so a deliberate scroll or a back-navigation position still wins. */
+(function () {
+  try { history.scrollRestoration = 'manual'; } catch (e) {}
+  var stop = false;
+  function halt() { stop = true; }
+  ['touchstart', 'wheel', 'keydown', 'mousedown'].forEach(function (t) {
+    addEventListener(t, halt, { passive: true, once: true });
+  });
+  function top() { if (!stop && window.scrollY) window.scrollTo(0, 0); }
+  function burst() { top(); [40, 120, 300, 700, 1400].forEach(function (ms) { setTimeout(top, ms); }); }
+  if (document.readyState === 'complete') burst(); else addEventListener('load', burst);
+  addEventListener('pageshow', function (e) { if (e.persisted) { top(); setTimeout(top, 120); } else { burst(); } });
+})();
+</script>
 </body>
+
 </html>
