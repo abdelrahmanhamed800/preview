@@ -38,6 +38,7 @@ html[data-theme="dark"] .sa-gate,
 .sa-tab{flex:1;min-height:38px;border:0;background:transparent;border-radius:10px;font:inherit;font-size:13.5px;font-weight:700;color:var(--sa-muted);cursor:pointer}
 .sa-tab.on{background:var(--sa-card);color:var(--sa-ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .sa-form-col{display:flex;flex-direction:column;gap:8px;width:100%}
+.sa-form-col[hidden]{display:none!important}
 .sa-hint{margin:0 0 2px;font-size:12px;line-height:1.55;color:var(--sa-muted);text-align:start}
 .sa-input{width:100%;min-height:46px;padding:0 13px;border:1px solid var(--sa-border);border-radius:12px;background:var(--sa-field);color:var(--sa-ink);font:inherit;font-size:14px}
 .sa-input::placeholder{color:var(--sa-muted)}
