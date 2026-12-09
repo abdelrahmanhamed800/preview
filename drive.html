@@ -443,6 +443,19 @@ html[data-theme="dark"] .pv-tools .i-moon{display:none}
       document.open();
       document.write(out);
       document.close();
+      /* a page has to open at the top: the login gate focuses its email field while
+         its styles are still loading and can drag the document to the end */
+      try { history.scrollRestoration = 'manual'; } catch (e) {}
+      (function () {
+        var stop = false;
+        function halt() { stop = true; }
+        ['touchstart', 'wheel', 'keydown', 'mousedown'].forEach(function (t) {
+          addEventListener(t, halt, { passive: true, once: true });
+        });
+        function top() { if (!stop && window.scrollY) window.scrollTo(0, 0); }
+        top();
+        [40, 120, 300, 700, 1400].forEach(function (ms) { setTimeout(top, ms); });
+      })();
     })
     .catch(function () {
       document.body.innerHTML = '<p style="font-family:sans-serif;padding:24px">مش قادر أحمّل الصفحة دلوقتي. جرّب تحديث الصفحة.</p>';
