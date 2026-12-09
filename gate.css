@@ -27,3 +27,15 @@
 .sa-msg.bad{color:var(--sa-red-d);font-weight:700}
 html.sa-gated body{overflow:hidden!important;visibility:hidden!important}
 html.sa-gated .sa-gate{visibility:visible!important}
+
+/* signed-in links (see page-chip.js) */
+.sa-chips{position:fixed;bottom:14px;left:14px;z-index:9998;display:flex;gap:8px;direction:rtl;
+  font-family:'IBM Plex Sans Arabic',system-ui,-apple-system,sans-serif}
+.sa-chip{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border-radius:999px;
+  background:#F8F2EE;color:#160B09;border:1px solid rgba(22,11,9,.14);font-size:13px;font-weight:700;
+  text-decoration:none;box-shadow:0 8px 20px -12px rgba(42,13,10,.5)}
+.sa-chip-owner{background:#E2402F;border-color:#E2402F;color:#fff}
+@media (prefers-color-scheme:dark){
+  .sa-chip{background:#1B0D0B;color:#F1E9E4;border-color:rgba(241,233,228,.15)}
+  .sa-chip-owner{background:#E2402F;border-color:#E2402F;color:#fff}
+}
