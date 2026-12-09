@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#F1E9E4">
 <meta name="robots" content="noindex">
-<title>ملفات الكورس — معاينة</title>
+<title>ذاكر معي — معاينة</title>
 <script>
 /* A preview must never be shown from an old copy. If the page on screen was
    restored from the back/forward cache, or is older than the deployed build,
@@ -26,7 +26,7 @@
 </head>
 <body style="margin:0;background:#F1E9E4">
 <script type="text/plain" id="pv-css">
-/* Preview build — Course files page re-skinned in the new home-page language.
+/* Preview build — Study with me page re-skinned in the new home-page language.
    Cream / ink / tomato. Every id, class and data hook of the live page is kept. */
 
 :root{
@@ -409,6 +409,11 @@ html[data-theme="dark"] .pv-tools .i-moon{display:none}
     html = html.replace('<a class="pill" href="/index.html">', '<a class="pill" href="/preview/home.html">');
     // 10. the two switches move out of the bar into a fixed top-left group
     html = html.replace('</body>', '<script>(function(){function go(){var t=document.getElementById("theme"),l=document.getElementById("lang");if(!t||!l)return;var b=document.createElement("div");b.className="pv-tools";b.appendChild(t);b.appendChild(l);document.body.appendChild(b);}if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",go);}else{go();}})();<\/script></body>');
+    // 11. the page is now "ذاكر معي" — same URL, same file
+    html = html.replace('<title>ملفات الكورس — عبدالرحمن حامد</title>', '<title>ذاكر معي — عبدالرحمن حامد</title>');
+    html = html.replace('<meta property="og:title" content="ملفات الكورس — عبدالرحمن حامد">', '<meta property="og:title" content="ذاكر معي — عبدالرحمن حامد">');
+    html = html.replace('data-ar="ملفات الكورس" data-en="Course files">ملفات الكورس<', 'data-ar="ذاكر معي" data-en="Study with me">ذاكر معي<');
+    html = html.replace("{ar:'ملفات الكورس — عبدالرحمن حامد',en:'Course files — Abdelrahman Hamed'}", "{ar:'ذاكر معي — عبدالرحمن حامد',en:'Study with me — Abdelrahman Hamed'}");
     return html;
   }
   fetch('/drive.html', { cache: 'no-store' })
