@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -264,15 +264,85 @@ h1,h2,h3,p{margin:0}
 }
 .pv-badge::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--red-b)}
 
+/* ---------- dark ---------- */
+html[data-theme="dark"]{
+  --bg:#0D0706; --bg-2:#160B09; --card:#1B0D0B; --paper:#22110E;
+  --fg:#F1E9E4; --muted:rgba(241,233,228,.66);
+  --border:rgba(241,233,228,.15); --border-2:rgba(241,233,228,.3);
+  --nav-bg:rgba(20,10,9,.72);
+  --shadow:0 30px 70px -34px rgba(0,0,0,.85);
+  --shadow-sm:0 14px 34px -20px rgba(0,0,0,.9);
+  --ink:#F1E9E4; --ink-2:#F8F2EE; --cream:#0D0706; --cream-2:#160B09;
+}
+html[data-theme="dark"] .ring circle:not(#ring-progress){stroke:rgba(241,233,228,.16)}
+html[data-theme="dark"] .bar .pill.is-active{background:var(--red);border-color:var(--red);color:#fff}
+html[data-theme="dark"] .srow:hover{background:rgba(241,233,228,.05)}
+
+/* room for the switches at the physical left, whatever the direction */
+.bar{padding-left:104px}
+@media(max-width:480px){
+  .bar{gap:6px;padding-left:98px}
+  .bar .pill{min-height:32px;padding:0 10px;font-size:12px}
+}
+
+/* ---------- english / LTR ---------- */
+html[dir="ltr"] .srow .t{text-align:left}
+html[dir="ltr"] .bar .mark{margin-inline-end:6px;margin-inline-start:0}
+html[dir="ltr"] body{font-family:'Newsreader',Georgia,serif}
+html[dir="ltr"] .now-ar{font-family:'Playfair Display',Georgia,serif}
+html[dir="ltr"] .now-en{font-family:'Newsreader',Georgia,serif}
+html[dir="ltr"] .rec-head h2,html[dir="ltr"] .now-ar{letter-spacing:-.01em}
+
+/* ---------- theme + language switches: fixed, top-left, same as the home page ---------- */
+.pv-tools{
+  position:fixed;top:14px;left:14px;z-index:200;
+  display:flex;align-items:center;gap:8px;direction:ltr;
+}
+.pv-tools .icon-btn{
+  width:38px;height:38px;border-radius:50%;border:1px solid var(--border-2);
+  display:grid;place-items:center;background:var(--bg-2);color:var(--fg);
+  cursor:pointer;transition:transform .25s,border-color .25s;
+}
+.pv-tools .icon-btn:hover{transform:rotate(-12deg);border-color:var(--red)}
+.pv-tools .icon-btn svg{width:17px;height:17px}
+.pv-tools .lang-btn{
+  display:inline-flex;align-items:center;justify-content:center;min-height:38px;
+  padding:6px 13px;border-radius:999px;border:1px solid var(--border-2);
+  background:var(--bg-2);color:var(--fg);cursor:pointer;
+  font-family:var(--font-body);font-size:.8rem;font-weight:700;line-height:1;
+  transition:border-color .25s,color .25s;
+}
+.pv-tools .lang-btn:hover{border-color:var(--red);color:var(--red)}
+.pv-tools .i-sun{display:none}
+html[data-theme="dark"] .pv-tools .i-sun{display:block}
+html[data-theme="dark"] .pv-tools .i-moon{display:none}
+
 </style>
+<script>
+(function(){
+  var r=document.documentElement;
+  function g(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  var t=g('ah-theme'); if(t==='dark'||t==='light') r.setAttribute('data-theme',t);
+  var l=g('ah-lang')==='en'?'en':'ar';
+  r.setAttribute('lang',l); r.setAttribute('dir',l==='ar'?'rtl':'ltr');
+})();
+</script>
 </head>
 <body>
 
+<div class="pv-tools">
+  <button class="icon-btn" id="theme" type="button" aria-label="الوضع الليلي والنهاري">
+    <svg class="i-moon moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+    <svg class="i-sun sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/></svg>
+  </button>
+  <button class="lang-btn" id="lang" type="button" aria-label="Switch to English">EN</button>
+</div>
+
 <div class="bar">
   <a class="mark" href="/index.html" aria-label="عبدالرحمن حامد">ah</a>
-  <a class="pill" href="/index.html">الرئيسية</a>
-  <a class="pill" href="/preview/drive.html">ملفات الكورس</a>
-  <a class="pill is-active" href="/preview/quran.html" aria-current="page">القرآن</a>
+  <a class="pill" href="/preview/home.html" data-ar="الرئيسية" data-en="Home">الرئيسية</a>
+  <a class="pill" href="/preview/drive.html" data-ar="ملفات الكورس" data-en="Course files">ملفات الكورس</a>
+  <a class="pill is-active" href="/preview/quran.html" aria-current="page" data-ar="القرآن" data-en="Quran">القرآن</a>
 </div>
 
 <main class="qwrap">
@@ -349,7 +419,7 @@ h1,h2,h3,p{margin:0}
     <canvas class="wave" id="wave" aria-hidden="true"></canvas>
     <div class="times"><span id="t-cur">0:00</span><span id="t-dur">--:--</span></div>
 
-    <div class="rec-head"><h2>القرّاء</h2><span>اضغط على القارئ، أو نزّل مصحفه</span></div>
+    <div class="rec-head"><h2 data-ar="القرّاء" data-en="Reciters">القرّاء</h2><span data-ar="اضغط على القارئ، أو نزّل مصحفه" data-en="Tap a reciter, or download their mushaf">اضغط على القارئ، أو نزّل مصحفه</span></div>
     <div class="rec-row" id="rec-row"></div>
 
     <div class="dl" id="dl" hidden>
@@ -361,19 +431,55 @@ h1,h2,h3,p{margin:0}
 
   <section class="list-card" aria-label="السور">
     <div class="search">
-      <input id="q" type="search" placeholder="ابحث باسم السورة أو رقمها" aria-label="ابحث باسم السورة أو رقمها" autocomplete="off" spellcheck="false">
+      <input id="q" type="search" placeholder="ابحث باسم السورة أو رقمها" aria-label="ابحث باسم السورة أو رقمها" data-ar-ph="ابحث باسم السورة أو رقمها" data-en-ph="Search by surah name or number" autocomplete="off" spellcheck="false">
       <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="6.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
     </div>
     <ul class="surahs" id="surahs"></ul>
-    <p class="empty" id="empty" hidden>مفيش سورة بالاسم ده</p>
+    <p class="empty" id="empty" hidden data-ar="مفيش سورة بالاسم ده" data-en="No surah with that name">مفيش سورة بالاسم ده</p>
   </section>
 
 </main>
 
-<p class="foot">التلاوات من <a href="https://www.mp3quran.net" rel="noopener" dir="ltr">mp3quran.net</a> و <a href="https://way2quran.com" rel="noopener" dir="ltr">way2quran.com</a>.</p>
+<p class="foot" data-ar-html='التلاوات من <a href="https://www.mp3quran.net" rel="noopener" dir="ltr">mp3quran.net</a> و <a href="https://way2quran.com" rel="noopener" dir="ltr">way2quran.com</a>.' data-en-html='Recitations from <a href="https://www.mp3quran.net" rel="noopener" dir="ltr">mp3quran.net</a> and <a href="https://way2quran.com" rel="noopener" dir="ltr">way2quran.com</a>.'>التلاوات من <a href="https://www.mp3quran.net" rel="noopener" dir="ltr">mp3quran.net</a> و <a href="https://way2quran.com" rel="noopener" dir="ltr">way2quran.com</a>.</p>
 
-<div class="pv-badge">معاينة · مش الصفحة الحية</div>
+<div class="pv-badge" data-ar="معاينة · مش الصفحة الحية" data-en="Preview · not the live page">معاينة · مش الصفحة الحية</div>
 
+<script>
+(function(){
+  'use strict';
+  var root=document.documentElement;
+  var meta=document.querySelector('meta[name="theme-color"]');
+  function store(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  function syncMeta(){ if(meta) meta.setAttribute('content', root.getAttribute('data-theme')==='dark' ? '#0D0706' : '#F1E9E4'); }
+  function applyTheme(t){
+    root.setAttribute('data-theme',t); syncMeta(); store('ah-theme',t);
+    var b=document.getElementById('theme');
+    if(b) b.setAttribute('aria-label', t==='dark' ? 'الوضع النهاري' : 'الوضع الليلي');
+  }
+  function applyLang(lang){
+    root.setAttribute('lang',lang); root.setAttribute('dir',lang==='ar'?'rtl':'ltr');
+    var els=document.querySelectorAll('[data-ar]');
+    for(var i=0;i<els.length;i++) els[i].textContent=els[i].getAttribute('data-'+lang)||'';
+    var hs=document.querySelectorAll('[data-ar-html]');
+    for(var j=0;j<hs.length;j++) hs[j].innerHTML=hs[j].getAttribute('data-'+lang+'-html')||'';
+    var q=document.getElementById('q');
+    if(q){ q.placeholder=q.getAttribute('data-'+lang+'-ph')||''; q.setAttribute('aria-label',q.placeholder); }
+    var b=document.getElementById('lang');
+    if(b){ b.textContent = lang==='ar' ? 'EN' : 'عربي';
+           b.setAttribute('aria-label', lang==='ar' ? 'Switch to English' : 'التبديل للعربية'); }
+    store('ah-lang',lang);
+    if(window.__pvLang) window.__pvLang();
+  }
+  applyTheme(root.getAttribute('data-theme')==='dark'?'dark':'light');
+  applyLang(root.getAttribute('lang')==='en'?'en':'ar');
+  document.getElementById('theme').addEventListener('click',function(){
+    applyTheme(root.getAttribute('data-theme')==='dark'?'light':'dark');
+  });
+  document.getElementById('lang').addEventListener('click',function(){
+    applyLang(root.getAttribute('lang')==='en'?'ar':'en');
+  });
+})();
+</script>
 <script>
 /* Quran page — dark green, reference-inspired. Standalone page, no dependency on quran.js. */
 (function () {
@@ -408,6 +514,7 @@ h1,h2,h3,p{margin:0}
     var state = { r: 0, n: 55, loop: false };
 
     function $(id) { return document.getElementById(id); }
+    function L(ar, en) { return document.documentElement.getAttribute('lang') === 'en' ? en : ar; }
     function byNum(n) { for (var i = 0; i < SURAHS.length; i++) if (SURAHS[i][0] === n) return SURAHS[i]; return SURAHS[0]; }
     function reciter() { return RECITERS[state.r] || RECITERS[0]; }
     /* A reciter may have recorded only part of the mushaf: r.has lists the surah
@@ -472,8 +579,8 @@ h1,h2,h3,p{margin:0}
             b.setAttribute('data-i', i);
             b.innerHTML = '<button class="rec-pick" type="button">' +
                 '<span class="av"><img class="ph" src="/img/reciters/' + r.id + '.jpg" alt="' + r.ar + '" width="54" height="54" loading="lazy" decoding="async"><span class="ini" aria-hidden="true">' + r.ar.trim().charAt(0) + '</span></span>' +
-                '<span class="nm">' + r.ar + '</span></button>' +
-                '<button class="rec-dl" type="button" data-state="none">نزّل المصحف كامل</button>';
+                '<span class="nm">' + L(r.ar, r.en) + '</span></button>' +
+                '<button class="rec-dl" type="button" data-state="none">' + L('نزّل المصحف كامل', 'Download full mushaf') + '</button>';
             var ph = b.querySelector('.ph');
             ph.addEventListener('error', function () { this.style.display = 'none'; });
             b.querySelector('.rec-pick').addEventListener('click', function () { chooseReciter(i); });
@@ -506,7 +613,7 @@ h1,h2,h3,p{margin:0}
             b.className = 'srow';
             b.setAttribute('data-n', s[0]);
             b.innerHTML = '<span class="snum">' + s[0] + '</span>' +
-                '<span class="t"><b>' + s[1] + '</b><span>' + s[2] + ' · ' + s[3] + ' آية</span></span>' +
+                '<span class="t"><b>' + L(s[1], s[2]) + '</b><span>' + L(s[2], s[1]) + ' · ' + s[3] + L(' آية', ' verses') + '</span></span>' +
                 '<span class="script">' + s[1] + '</span>';
             b.addEventListener('click', function () { pick(s[0]); });
             li.appendChild(b);
@@ -602,17 +709,18 @@ h1,h2,h3,p{margin:0}
         var on = !audio.paused;
         var badge = $('play-badge');
         badge.classList.toggle('is-on', on);
-        badge.setAttribute('aria-label', on ? 'إيقاف' : 'تشغيل');
+        badge.setAttribute('aria-label', on ? L('إيقاف', 'Pause') : L('تشغيل', 'Play'));
         document.body.classList.toggle('is-playing', on);
     }
     function paint() {
-        var s = byNum(state.n);
-        $('now-en').textContent = s[2];
-        $('now-ar').textContent = 'سورة ' + s[1];
+        var s = byNum(state.n), en = document.documentElement.getAttribute('lang') === 'en';
+        $('now-en').textContent = en ? s[1] : s[2];
+        $('now-en').setAttribute('dir', en ? 'rtl' : 'ltr');
+        $('now-ar').textContent = en ? s[2] : ('سورة ' + s[1]);
         $('now-sub').textContent = hasSurah(state.n)
-            ? 'آيات مُتلوة بصوت ' + reciter().ar
-            : 'السورة دي مش مسجّلة عند ' + reciter().ar;
-        document.title = 'سورة ' + s[1] + ' — عبدالرحمن حامد';
+            ? L('آيات مُتلوة بصوت ' + reciter().ar, 'Recited by ' + reciter().en)
+            : L('السورة دي مش مسجّلة عند ' + reciter().ar, 'Not recorded by ' + reciter().en);
+        document.title = L('سورة ' + s[1] + ' — عبدالرحمن حامد', 'Surah ' + s[2] + ' — Abdelrahman Hamed');
         markCurrent();
         markReciter();
     }
@@ -674,7 +782,7 @@ h1,h2,h3,p{margin:0}
     });
     audio.addEventListener('error', function () {
         if (!hasSurah(state.n) || !audio.getAttribute('src')) return;
-        $('now-sub').textContent = 'مش قادر أحمل التلاوة، جرّب تاني';
+        $('now-sub').textContent = L('مش قادر أحمل التلاوة، جرّب تاني', 'Could not load the recitation, try again');
     });
     qEl.addEventListener('input', filter);
     window.addEventListener('resize', function () { drawWave(audio.duration ? audio.currentTime / audio.duration : 0); });
@@ -739,21 +847,21 @@ h1,h2,h3,p{margin:0}
             if (!el) continue;
             var size = (SIZES[r.id] || {}).b || 0;
             if (dl.active && dl.r === i) {
-                el.textContent = (dl.total ? Math.round(dl.done / dl.total * 100) : 0) + '% · وقف';
+                el.textContent = (dl.total ? Math.round(dl.done / dl.total * 100) : 0) + L('% · وقف', '% · paused');
                 el.setAttribute('data-state', 'busy');
-                el.setAttribute('aria-label', 'وقف تنزيل مصحف ' + r.ar);
+                el.setAttribute('aria-label', L('وقف تنزيل مصحف ' + r.ar, 'Stop downloading ' + r.en));
             } else if (st.total && st.have + st.skip >= st.total) {
-                el.textContent = '✓ محمّل · ' + fmtBytes(size);
+                el.textContent = L('✓ محمّل · ', '✓ Downloaded · ') + fmtBytes(size);
                 el.setAttribute('data-state', 'full');
-                el.setAttribute('aria-label', 'مصحف ' + r.ar + ' محمّل على الجهاز، اضغط عشان تمسحه');
+                el.setAttribute('aria-label', L('مصحف ' + r.ar + ' محمّل على الجهاز، اضغط عشان تمسحه', r.en + ' mushaf is on this device, tap to delete it'));
             } else if (st.have > 0) {
-                el.textContent = 'كمّل · ' + st.have + '/' + st.total;
+                el.textContent = L('كمّل · ', 'Resume · ') + st.have + '/' + st.total;
                 el.setAttribute('data-state', 'part');
-                el.setAttribute('aria-label', 'كمّل تنزيل مصحف ' + r.ar);
+                el.setAttribute('aria-label', L('كمّل تنزيل مصحف ' + r.ar, 'Resume downloading ' + r.en));
             } else {
-                el.textContent = 'نزّل المصحف كامل';
+                el.textContent = L('نزّل المصحف كامل', 'Download full mushaf');
                 el.setAttribute('data-state', 'none');
-                el.setAttribute('aria-label', 'نزّل مصحف ' + r.ar + ' كامل، حوالي ' + fmtBytes(size));
+                el.setAttribute('aria-label', L('نزّل مصحف ' + r.ar + ' كامل، حوالي ' + fmtBytes(size), 'Download the full ' + r.en + ' mushaf, about ' + fmtBytes(size)));
             }
         }
     }
@@ -765,27 +873,32 @@ h1,h2,h3,p{margin:0}
         var st = stateOf(r), size = (SIZES[r.id] || {}).b || 0;
         $('dl').hidden = false;
         if (dl.active) {
-            txt.textContent = 'بنزّل مصحف ' + r.ar + ' · ' + dl.done + ' من ' + dl.total + ' سورة · ' +
-                fmtBytes(dl.bytes) + ' من حوالي ' + fmtBytes(size);
+            txt.textContent = L('بنزّل مصحف ' + r.ar + ' · ' + dl.done + ' من ' + dl.total + ' سورة · ' +
+                fmtBytes(dl.bytes) + ' من حوالي ' + fmtBytes(size),
+                'Downloading ' + r.en + ' · ' + dl.done + ' of ' + dl.total + ' surahs · ' + fmtBytes(dl.bytes) + ' of about ' + fmtBytes(size));
             bar.hidden = false;
             fill.style.width = Math.max(2, dl.total ? Math.round(dl.done / dl.total * 100) : 2) + '%';
-            acts.innerHTML = '<button type="button" class="dl-btn" data-act="stop">وقف التنزيل</button>';
+            acts.innerHTML = '<button type="button" class="dl-btn" data-act="stop">' + L('وقف التنزيل', 'Stop') + '</button>';
         } else if (st.total && st.have + st.skip >= st.total) {
-            txt.textContent = '✓ مصحف ' + r.ar + ' كامل على جهازك · ' + fmtBytes(size) + ' · بيشتغل من غير نت' +
-                (st.skip ? ' (ما عدا ' + st.skip + ' سورة، دي بتشتغل بالنت بس)' : '');
+            txt.textContent = L('✓ مصحف ' + r.ar + ' كامل على جهازك · ' + fmtBytes(size) + ' · بيشتغل من غير نت' +
+                (st.skip ? ' (ما عدا ' + st.skip + ' سورة، دي بتشتغل بالنت بس)' : ''),
+                '✓ The full ' + r.en + ' mushaf is on your device · ' + fmtBytes(size) + ' · plays offline' +
+                (st.skip ? ' (' + st.skip + ' surahs play online only)' : ''));
             bar.hidden = true;
-            acts.innerHTML = '<button type="button" class="dl-btn" data-act="wipe">امسح التنزيل</button>';
+            acts.innerHTML = '<button type="button" class="dl-btn" data-act="wipe">' + L('امسح التنزيل', 'Delete download') + '</button>';
         } else if (st.have > 0) {
-            txt.textContent = 'مصحف ' + r.ar + ': ' + st.have + ' من ' + st.total + ' سورة محمّلة · كمّل عشان يشتغل من غير نت';
+            txt.textContent = L('مصحف ' + r.ar + ': ' + st.have + ' من ' + st.total + ' سورة محمّلة · كمّل عشان يشتغل من غير نت',
+                r.en + ': ' + st.have + ' of ' + st.total + ' surahs downloaded · finish to play offline');
             bar.hidden = false;
             fill.style.width = Math.round(st.have / st.total * 100) + '%';
-            acts.innerHTML = '<button type="button" class="dl-btn is-main" data-act="go">كمّل التنزيل</button>' +
-                '<button type="button" class="dl-btn" data-act="wipe">امسح</button>';
+            acts.innerHTML = '<button type="button" class="dl-btn is-main" data-act="go">' + L('كمّل التنزيل', 'Resume') + '</button>' +
+                '<button type="button" class="dl-btn" data-act="wipe">' + L('امسح', 'Delete') + '</button>';
         } else {
-            txt.textContent = 'مصحف ' + r.ar + ' · ' + st.total + ' سورة · حوالي ' + fmtBytes(size) +
-                ' · بتنزل مرة واحدة وبعدها بتشتغل من غير نت';
+            txt.textContent = L('مصحف ' + r.ar + ' · ' + st.total + ' سورة · حوالي ' + fmtBytes(size) +
+                ' · بتنزل مرة واحدة وبعدها بتشتغل من غير نت',
+                r.en + ' · ' + st.total + ' surahs · about ' + fmtBytes(size) + ' · downloads once, then plays offline');
             bar.hidden = true;
-            acts.innerHTML = '<button type="button" class="dl-btn is-main" data-act="go">نزّل المصحف كامل</button>';
+            acts.innerHTML = '<button type="button" class="dl-btn is-main" data-act="go">' + L('نزّل المصحف كامل', 'Download full mushaf') + '</button>';
         }
     }
 
@@ -804,7 +917,7 @@ h1,h2,h3,p{margin:0}
         var r = RECITERS[i], st = stateOf(r);
         if (dl.active) {
             if (dl.r === i) stopDownload();
-            else flash('في تنزيل شغّال دلوقتي، خليه يخلص أو أوقفه الأول');
+            else flash(L('في تنزيل شغّال دلوقتي، خليه يخلص أو أوقفه الأول', 'A download is already running, let it finish or stop it first'));
             return;
         }
         if (st.total && st.have + st.skip >= st.total) { askWipe(i); return; }
@@ -816,8 +929,9 @@ h1,h2,h3,p{margin:0}
         return navigator.storage.estimate().then(function (e) {
             var left = (e.quota || 0) - (e.usage || 0);
             if (left && need && left < need * 1.05) {
-                flash('مساحة المتصفح عندك ' + fmtBytes(left) + ' والمصحف ده حوالي ' + fmtBytes(need) +
-                    '، ممكن التنزيل يقف في النص');
+                flash(L('مساحة المتصفح عندك ' + fmtBytes(left) + ' والمصحف ده حوالي ' + fmtBytes(need) +
+                    '، ممكن التنزيل يقف في النص',
+                    'Your browser has ' + fmtBytes(left) + ' free and this mushaf is about ' + fmtBytes(need) + ', the download may stop halfway'));
             }
         }).catch(function () {});
     }
@@ -854,8 +968,8 @@ h1,h2,h3,p{margin:0}
             dl.active = false; dl.r = -1; dl.aborts = [];
             paintAll();
             flash(err && err.name === 'QuotaExceededError'
-                ? 'مساحة الجهاز مش كفاية للمصحف ده، فاضي شوية وجرّب تاني'
-                : 'التنزيل وقف قبل ما يخلص، جرّب تاني');
+                ? L('مساحة الجهاز مش كفاية للمصحف ده، فاضي شوية وجرّب تاني', 'Not enough space on this device for that mushaf, free some up and try again')
+                : L('التنزيل وقف قبل ما يخلص، جرّب تاني', 'The download stopped before it finished, try again'));
         });
     }
 
@@ -921,7 +1035,7 @@ h1,h2,h3,p{margin:0}
     function stopDownload() {
         dl.stop = true;
         for (var i = 0; i < dl.aborts.length; i++) { try { dl.aborts[i].abort(); } catch (e) {} }
-        flash('بوقف التنزيل...');
+        flash(L('بوقف التنزيل...', 'Stopping the download...'));
     }
 
     function finishDownload() {
@@ -935,16 +1049,20 @@ h1,h2,h3,p{margin:0}
             setMeta(m);
             paintAll();
             var txt = $('dl-txt');
-            if (full) txt.textContent = '✓ مصحف ' + r.ar + ' كامل على جهازك · ' + fmtBytes(size) + ' · بيشتغل من غير نت' +
-                (st.skip ? ' (ما عدا ' + st.skip + ' سورة، دي بتشتغل بالنت بس)' : '');
-            else if (stopped) txt.textContent = 'وقفت عند ' + st.have + ' من ' + st.total + ' سورة · نزل ' + fmtBytes(got) + ' · تقدر تكمّل في أي وقت';
-            else txt.textContent = 'نزل ' + st.have + ' من ' + st.total + ' سورة' + (failed ? ' (' + failed + ' مش نزلوا، جرّب تاني)' : '') + '، تقدر تكمّل';
+            if (full) txt.textContent = L('✓ مصحف ' + r.ar + ' كامل على جهازك · ' + fmtBytes(size) + ' · بيشتغل من غير نت' +
+                (st.skip ? ' (ما عدا ' + st.skip + ' سورة، دي بتشتغل بالنت بس)' : ''),
+                '✓ The full ' + r.en + ' mushaf is on your device · ' + fmtBytes(size) + ' · plays offline' +
+                (st.skip ? ' (' + st.skip + ' surahs play online only)' : ''));
+            else if (stopped) txt.textContent = L('وقفت عند ' + st.have + ' من ' + st.total + ' سورة · نزل ' + fmtBytes(got) + ' · تقدر تكمّل في أي وقت',
+                'Stopped at ' + st.have + ' of ' + st.total + ' surahs · ' + fmtBytes(got) + ' downloaded · you can resume any time');
+            else txt.textContent = L('نزل ' + st.have + ' من ' + st.total + ' سورة' + (failed ? ' (' + failed + ' مش نزلوا، جرّب تاني)' : '') + '، تقدر تكمّل',
+                st.have + ' of ' + st.total + ' surahs downloaded' + (failed ? ' (' + failed + ' failed, try again)' : '') + ', you can resume');
         });
     }
 
     function askWipe(i) {
         var r = RECITERS[i], size = (SIZES[r.id] || {}).b || 0;
-        if (!window.confirm('تمسح مصحف ' + r.ar + ' من جهازك؟ (' + fmtBytes(size) + ' هيتشالوا)')) return;
+        if (!window.confirm(L('تمسح مصحف ' + r.ar + ' من جهازك؟ (' + fmtBytes(size) + ' هيتشالوا)', 'Delete the ' + r.en + ' mushaf from your device? (' + fmtBytes(size) + ' will be removed)'))) return;
         wipeDownload(i);
     }
 
@@ -957,8 +1075,8 @@ h1,h2,h3,p{margin:0}
             return loadCacheSet();
         }).then(function () {
             paintAll();
-            flash('اتمسح مصحف ' + r.ar + ' من جهازك، هيشتغل بالنت لحد ما تنزّله تاني');
-        }).catch(function () { flash('مش قادر أمسح التنزيل، جرّب تاني'); });
+            flash(L('اتمسح مصحف ' + r.ar + ' من جهازك، هيشتغل بالنت لحد ما تنزّله تاني', 'The ' + r.en + ' mushaf was deleted from your device, it will play online until you download it again'));
+        }).catch(function () { flash(L('مش قادر أمسح التنزيل، جرّب تاني', 'Could not delete the download, try again')); });
     }
 
     if ($('dl-acts')) {
@@ -991,6 +1109,13 @@ h1,h2,h3,p{margin:0}
     if ('serviceWorker' in navigator) {
         try { navigator.serviceWorker.register('/sw.js').catch(function () {}); } catch (e) {}
     }
+    /* the page re-renders itself in the other language without a reload */
+    window.__pvLang = function () {
+        try {
+            buildReciters(); buildList(); paint(); paintAll();
+            if ($('q').value) filter();
+        } catch (e) {}
+    };
     loadCacheSet().then(function () { paintAll(); });
 })();
 
