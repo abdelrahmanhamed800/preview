@@ -113,7 +113,7 @@
   function ensureCss() {
     if (document.querySelector('link[data-sa-css]')) return;
     var l = document.createElement('link');
-    l.rel = 'stylesheet'; l.href = BASE + 'gate.css'; l.setAttribute('data-sa-css', '');
+    l.rel = 'stylesheet'; l.href = BASE + 'gate.css?v=8'; l.setAttribute('data-sa-css', '');
     (document.head || document.documentElement).appendChild(l);
   }
 
