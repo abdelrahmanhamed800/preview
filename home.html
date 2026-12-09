@@ -20,7 +20,7 @@
 <meta name="apple-mobile-web-app-title" content="عبدالرحمن حامد">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>عبدالرحمن حامد — ذاكر معي والقرآن</title>
-<meta name="description" content="عبدالرحمن حامد: كل فولدرات درايف بتاعة الكورس في صفحة واحدة، وصفحة القرآن بصوت ١٢ قارئ.">
+<meta name="description" content="عبدالرحمن حامد: كل فولدرات درايف بتاعة الكورس في صفحة واحدة، وصفحة القرآن بصوت ١٣ قارئ.">
 <meta property="og:title" content="عبدالرحمن حامد">
 <meta property="og:description" content="ذاكر معي، وصفحة القرآن، وكل حساباتي في مكان واحد.">
 <meta property="og:type" content="profile">
@@ -525,7 +525,7 @@ html[dir="ltr"] .nav-inner{flex-direction:row-reverse}
       <div class="hero-copy">
         <p class="eyebrow"><span class="dot"></span><span data-ar="أهلاً بيك" data-en="Hey, welcome">أهلاً بيك</span></p>
         <h2 class="hero-display" data-ar-html="هنا ذاكر معي<br>وصفحة <span class=&quot;hl&quot;>القرآن</span>." data-en-html="Study with me and<br>the <span class=&quot;hl&quot;>Quran</span> page.">هنا ذاكر معي<br>وصفحة <span class="hl">القرآن</span>.</h2>
-        <p class="hero-lede" data-ar="كل فولدرات الدرايف بتاعة الكورس مجموعة في صفحة واحدة مقسّمة بالمادة، والقرآن بصوت ١٢ قارئ في صفحة تانية. مفيش حاجة زيادة، ولسه في حاجات جاية." data-en="Every course folder from Drive in one page, sorted by subject, and the Quran in a page of its own with 12 reciters. Nothing more than that, for now.">كل فولدرات الدرايف بتاعة الكورس مجموعة في صفحة واحدة مقسّمة بالمادة، والقرآن بصوت ١٢ قارئ في صفحة تانية. مفيش حاجة زيادة، ولسه في حاجات جاية.</p>
+        <p class="hero-lede" data-ar="كل فولدرات الدرايف بتاعة الكورس مجموعة في صفحة واحدة مقسّمة بالمادة، والقرآن بصوت ١٣ قارئ في صفحة تانية. مفيش حاجة زيادة، ولسه في حاجات جاية." data-en="Every course folder from Drive in one page, sorted by subject, and the Quran in a page of its own with 13 reciters. Nothing more than that, for now.">كل فولدرات الدرايف بتاعة الكورس مجموعة في صفحة واحدة مقسّمة بالمادة، والقرآن بصوت ١٣ قارئ في صفحة تانية. مفيش حاجة زيادة، ولسه في حاجات جاية.</p>
         <div class="hero-actions">
           <a class="btn primary" href="/preview/drive.html">
             <span data-ar="افتح ذاكر معي" data-en="Open Study with me">افتح ذاكر معي</span>
@@ -574,10 +574,11 @@ html[dir="ltr"] .nav-inner{flex-direction:row-reverse}
       <article class="card rv d1">
         <div class="card-num">02</div>
         <h3 data-ar="القرآن" data-en="The Quran">القرآن</h3>
-        <p data-ar="استمع لكل سور القرآن الكريم بصوت ١٢ قارئ، في صفحة واحدة بسيطة." data-en="Listen to every surah of the Quran in the voice of 12 reciters, on one simple page.">استمع لكل سور القرآن الكريم بصوت ١٢ قارئ، في صفحة واحدة بسيطة.</p>
+        <p data-ar="استمع لكل سور القرآن الكريم بصوت ١٣ قارئ، في صفحة واحدة بسيطة." data-en="Listen to every surah of the Quran in the voice of 13 reciters, on one simple page.">استمع لكل سور القرآن الكريم بصوت ١٣ قارئ، في صفحة واحدة بسيطة.</p>
         <ul class="chips">
           <li data-ar="١١٤ سورة" data-en="114 surahs">١١٤ سورة</li>
-          <li data-ar="١٢ قارئ" data-en="12 reciters">١٢ قارئ</li>
+          <!-- the real count lives in RECITERS inside quran.html: keep this chip in sync -->
+          <li data-ar="١٣ قارئ" data-en="13 reciters">١٣ قارئ</li>
         </ul>
         <a class="card-link" href="/preview/quran.html">
           <span data-ar="افتح الصفحة" data-en="Open the page">افتح الصفحة</span>
@@ -836,5 +837,24 @@ if (location.pathname === '/' || location.pathname === '/index.html') {
 <script src="/preview/study-config.js?v=7"></script>
 <script src="/preview/auth.js?v=7"></script>
 <script src="/preview/page-chip.js?v=7"></script>
+<script>
+/* A page has to open at the top. The login gate focuses its email field while its
+   styles are still loading, which can drag the document down to the end of the page.
+   This keeps the first paint at the top and steps aside the moment the visitor
+   touches the page, so a deliberate scroll or a back-navigation position still wins. */
+(function () {
+  try { history.scrollRestoration = 'manual'; } catch (e) {}
+  var stop = false;
+  function halt() { stop = true; }
+  ['touchstart', 'wheel', 'keydown', 'mousedown'].forEach(function (t) {
+    addEventListener(t, halt, { passive: true, once: true });
+  });
+  function top() { if (!stop && window.scrollY) window.scrollTo(0, 0); }
+  function burst() { top(); [40, 120, 300, 700, 1400].forEach(function (ms) { setTimeout(top, ms); }); }
+  if (document.readyState === 'complete') burst(); else addEventListener('load', burst);
+  addEventListener('pageshow', function (e) { if (e.persisted) { top(); setTimeout(top, 120); } else { burst(); } });
+})();
+</script>
 </body>
+
 </html>
