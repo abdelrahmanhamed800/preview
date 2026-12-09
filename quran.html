@@ -319,6 +319,23 @@ html[data-theme="dark"] .pv-tools .i-moon{display:none}
 
 </style>
 <script>
+/* A preview must never be shown from an old copy. If the page on screen was
+   restored from the back/forward cache, or is older than the deployed build,
+   it reloads itself once. */
+(function(){
+  var B='2026-12-09-1716';
+  addEventListener('pageshow',function(e){ if(e.persisted) location.reload(); });
+  try{
+    fetch('/preview/build.txt?t='+Date.now(),{cache:'no-store'})
+      .then(function(r){return r.text()})
+      .then(function(v){ v=(v||'').trim();
+        if(v && v!==B && !sessionStorage.getItem('pv-'+v)){ sessionStorage.setItem('pv-'+v,'1'); location.reload(); } })
+      .catch(function(){});
+  }catch(e){}
+})();
+</script>
+
+<script>
 (function(){
   var r=document.documentElement;
   function g(k){try{return localStorage.getItem(k)}catch(e){return null}}
