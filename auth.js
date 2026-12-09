@@ -97,7 +97,12 @@
     tabUp.addEventListener('click', function () { swap(true); });
 
     gateEl.appendChild(card);
-    document.body.appendChild(gateEl);
+    (document.documentElement || document.body).appendChild(gateEl);
+    /* some pages rewrite their body after load; keep the gate on top of the document */
+    setInterval(function () {
+      if (gateEl && gateEl.parentNode && state.user) return;
+      if (gateEl && !gateEl.isConnected && !state.user) (document.documentElement || document.body).appendChild(gateEl);
+    }, 700);
   }
   function swap(up) {
     tabIn.classList.toggle('on', !up); tabUp.classList.toggle('on', up);
