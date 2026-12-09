@@ -10,12 +10,18 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/preview/study.css">
+<style>
+/* the owner tag inside the name must stay a small pill, not a full-width bar */
+.uhead .mail b .badge{display:inline-block;width:auto;font-size:10px;font-weight:800;color:#fff;background:var(--red);
+  border-radius:999px;padding:1px 7px;margin-inline-start:5px;direction:rtl;text-align:center;overflow:visible}
+</style>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
     <div class="brand"><i></i><span>لوحة المتابعة</span></div>
     <div class="who">
+      <a class="chip" href="/preview/stats.html">إحصائيات الزوار</a>
       <a class="chip" href="/preview/tasks.html">قايمتي</a>
       <button class="chip" id="signOut" type="button">خروج</button>
     </div>
