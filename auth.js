@@ -6,7 +6,7 @@
   'use strict';
   var SELF = (document.currentScript && document.currentScript.src) || '';
   var BASE = SELF ? SELF.replace(/[^\/]*$/, '') : '/';
-  var API = (window.STUDY_API || '').replace(/\/+$/, '');
+  var API = (window.STUDY_API || 'https://study.abdelrahmanham88.workers.dev').replace(/\/+$/, '');
   var state = { user: null, ready: false };
   var subs = [];
   var TOKEN_KEY = 'study.token';
@@ -88,6 +88,56 @@
   function token() { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; } }
   function setToken(t) { try { t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY); } catch (e) {} }
 
+  /* last known visitor, so a returning visit paints the page at once and the
+     check happens behind it. It is only a guess: the server still decides. */
+  var USER_KEY = 'study.user';
+  function cachedUser() {
+    try {
+      var u = JSON.parse(localStorage.getItem(USER_KEY) || 'null');
+      if (!u || !u.id || !u.name) return null;
+      if (Date.now() - (u.at || 0) > 30 * 864e5) return null;
+      return u;
+    } catch (e) { return null; }
+  }
+  function saveUser(u) {
+    try {
+      if (!u) { localStorage.removeItem(USER_KEY); return; }
+      localStorage.setItem(USER_KEY, JSON.stringify({ id: u.id, name: u.name, email: u.email, role: u.role, isOwner: u.isOwner, at: Date.now() }));
+    } catch (e) {}
+  }
+
+  /* neutral state while the session is being checked: the page's own background,
+     no form. The words only show up if the check is actually taking a while. */
+  var loadEl = null, loadTimer = null;
+  function paintLoad(text, retry) {
+    if (!loadEl) return;
+    loadEl.innerHTML = '';
+    loadEl.appendChild(el('div', 'sa-load-t', text));
+    if (retry) {
+      var b = el('button', 'sa-load-retry', 'جرّب تاني');
+      b.type = 'button';
+      b.addEventListener('click', function () { loading(true, { text: 'ثانية واحدة…' }); boot(true); });
+      loadEl.appendChild(b);
+    }
+  }
+  function loading(on, opts) {
+    opts = opts || {};
+    if (loadTimer) { clearTimeout(loadTimer); loadTimer = null; }
+    if (!on) {
+      if (loadEl) { loadEl.hidden = true; loadEl.innerHTML = ''; }
+      return;
+    }
+    if (!loadEl) {
+      loadEl = el('div', 'sa-load');
+      loadEl.id = 'sa-load';
+      (document.documentElement || document.body).appendChild(loadEl);
+    }
+    loadEl.hidden = false;
+    loadEl.innerHTML = '';
+    if (opts.text) { paintLoad(opts.text, opts.retry); return; }
+    loadTimer = setTimeout(function () { paintLoad('ثانية واحدة…', null); }, 1200);
+  }
+
   async function api(path, opts) {
     opts = opts || {};
     var headers = { 'Content-Type': 'application/json' };
@@ -115,13 +165,14 @@
   function ensureCss() {
     if (document.querySelector('link[data-sa-css]')) return;
     var l = document.createElement('link');
-    l.rel = 'stylesheet'; l.href = BASE + 'gate.css?v=12'; l.setAttribute('data-sa-css', '');
+    l.rel = 'stylesheet'; l.href = BASE + 'gate.css?v=13'; l.setAttribute('data-sa-css', '');
     (document.head || document.documentElement).appendChild(l);
   }
 
   function buildGate() {
     if (gateEl) return;
     gateEl = el('div', 'sa-gate'); gateEl.id = 'sa-gate';
+    gateEl.hidden = true; /* nothing shows until the server has answered */
 
     /* the page's own two switches, same place, same look */
     var tools = el('div', 'sa-tools');
@@ -132,7 +183,7 @@
 
     var card = el('div', 'sa-card');
     var ava = el('div', 'sa-ava');
-    var img = el('img', 'sa-portrait'); img.src = BASE + 'portrait.jpg'; img.alt = '';
+    var img = el('img', 'sa-portrait'); img.src = BASE + 'portrait-s.jpg'; img.alt = ''; img.width = 88; img.height = 88; img.decoding = 'async';
     ava.appendChild(img);
     card.appendChild(ava);
     titleEl = el('h1', 'sa-title', T().title);
@@ -278,7 +329,9 @@
   function applyUser(u) {
     var changed = !state.user || !u || state.user.id !== u.id;
     state.user = u ? { id: u.id, name: u.name, email: u.email, role: u.role, isOwner: u.role === 'owner' } : null;
-    try { document.documentElement.classList.remove('sa-checking'); } catch (e) {}
+    try { document.documentElement.classList.remove('sa-checking', 'sa-boot'); } catch (e) {}
+    saveUser(state.user);
+    loading(false);
     showGate(!state.user);
     if (state.user && changed) logPage();
     subs.forEach(function (cb) { try { cb(state.user); } catch (e) {} });
@@ -316,16 +369,35 @@
   var resolveReady;
   var ready = new Promise(function (r) { resolveReady = r; });
 
-  async function boot() {
+  function meRequest() {
+    if (window.__studyMe) return window.__studyMe;
+    var r = api('/api/me').then(
+      function (d) { return { ok: true, status: 200, data: d }; },
+      function (e) { return { ok: false, status: e.status || 0, data: { error: e.code } }; }
+    );
+    window.__studyMe = r;
+    return r;
+  }
+
+  async function boot(again) {
     ensureCss();
     buildGate();
     if (!token()) { applyUser(null); state.ready = true; resolveReady(); return; }
-    try {
-      var d = await api('/api/me');
-      applyUser(d.user);
-    } catch (e) {
+    /* a visitor we already know: paint the page now, confirm behind it */
+    var known = window.__studyUser || cachedUser();
+    if (known && !again) { applyUser(known); state.ready = true; resolveReady(); }
+    else loading(true);
+    var res = await (again ? (window.__studyMe = null, meRequest()) : meRequest());
+    if (res && res.ok && res.data && res.data.user) {
+      applyUser(res.data.user);
+    } else if (res && (res.status === 401 || res.status === 403)) {
+      setToken('');
       applyUser(null);
-      if (e.code === 'banned') say(E('banned'), 'bad');
+      if (res.status === 403) say(E('banned'), 'bad');
+    } else if (!known) {
+      /* the check never went through. No form: a form would say he is signed out
+         when he is not. Offer a retry on the page background instead. */
+      loading(true, { text: E('network'), retry: true });
     }
     state.ready = true; resolveReady();
   }
