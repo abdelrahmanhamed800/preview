@@ -140,6 +140,7 @@
   function applyUser(u) {
     var changed = !state.user || !u || state.user.id !== u.id;
     state.user = u ? { id: u.id, name: u.name, email: u.email, role: u.role, isOwner: u.role === 'owner' } : null;
+    try { document.documentElement.classList.remove('sa-checking'); } catch (e) {}
     showGate(!state.user);
     if (state.user && changed) logPage();
     subs.forEach(function (cb) { try { cb(state.user); } catch (e) {} });
